@@ -69,21 +69,28 @@ app.post("/api/place-order", async (req, res) => {
       0
     );
 
+    const customer_details = {};
+    const name = String(req.body.name || "").trim();
+    const email = String(req.body.email || "").trim();
+    const phone = String(req.body.phone || "").trim();
+    if (name) customer_details.first_name = name;
+    if (email) customer_details.email = email;
+    if (phone) customer_details.phone = phone;
+
     const parameter = {
       transaction_details: {
         order_id: `ORDER-${Date.now()}-${Math.floor(Math.random() * 1000000)}`,
         gross_amount,
       },
       item_details,
-      customer_details: {
-        first_name: String(req.body.name || ""),
-        email: String(req.body.email || ""),
-        phone: String(req.body.phone || ""),
-      },
       credit_card: {
         secure: true,
       },
     };
+
+    if (Object.keys(customer_details).length) {
+      parameter.customer_details = customer_details;
+    }
 
     const transaction = await snap.createTransaction(parameter);
     res.json({ token: transaction.token });
