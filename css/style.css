@@ -287,6 +287,11 @@ body {
   margin: 1rem auto;
   cursor: pointer;
 }
+
+.form-container .checkout-button.disabled {
+  background-color: #999;
+  cursor: not-allowed;
+}
 /* Shopping Cart End */
 /* Navbar end*/
 

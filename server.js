@@ -1,0 +1,105 @@
+const fs = require("fs");
+const path = require("path");
+require("dotenv").config();
+
+const express = require("express");
+const midtransClient = require("midtrans-client");
+
+const ROOT = __dirname;
+const PORT = Number(process.env.PORT) || 3000;
+
+const serverKey = process.env.MIDTRANS_SERVER_KEY;
+const clientKey = process.env.MIDTRANS_CLIENT_KEY;
+
+if (!serverKey || !clientKey) {
+  console.error("MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY wajib diisi di .env");
+  process.exit(1);
+}
+
+const snap = new midtransClient.Snap({
+  isProduction: process.env.MIDTRANS_IS_PRODUCTION === "true",
+  serverKey,
+});
+
+const app = express();
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+function sendIndex(req, res) {
+  const html = fs
+    .readFileSync(path.join(ROOT, "index.html"), "utf8")
+    .split("%%MIDTRANS_CLIENT_KEY%%")
+    .join(clientKey);
+  res.type("html").send(html);
+}
+
+app.get("/", sendIndex);
+app.get("/index.html", sendIndex);
+
+app.post("/api/place-order", async (req, res) => {
+  try {
+    const rawItems = req.body.items;
+    const items = typeof rawItems === "string" ? JSON.parse(rawItems) : rawItems;
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: "Data item tidak valid." });
+    }
+
+    const item_details = items.map((item) => ({
+      id: String(item.id),
+      price: Number(item.price),
+      quantity: Number(item.qty),
+      name: String(item.name),
+    }));
+
+    const invalidItem = item_details.some(
+      (item) =>
+        !Number.isFinite(item.price) ||
+        item.price < 0 ||
+        !Number.isFinite(item.quantity) ||
+        item.quantity < 1
+    );
+
+    if (invalidItem) {
+      return res.status(400).json({ error: "Harga/jumlah item tidak valid." });
+    }
+
+    const gross_amount = item_details.reduce(
+      (total, item) => total + item.price * item.quantity,
+      0
+    );
+
+    const parameter = {
+      transaction_details: {
+        order_id: `ORDER-${Date.now()}-${Math.floor(Math.random() * 1000000)}`,
+        gross_amount,
+      },
+      item_details,
+      customer_details: {
+        first_name: String(req.body.name || ""),
+        email: String(req.body.email || ""),
+        phone: String(req.body.phone || ""),
+      },
+      credit_card: {
+        secure: true,
+      },
+    };
+
+    const transaction = await snap.createTransaction(parameter);
+    res.json({ token: transaction.token });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({
+      error: error.message || "Gagal membuat token pembayaran.",
+    });
+  }
+});
+
+app.use("/css", express.static(path.join(ROOT, "css")));
+app.use("/img", express.static(path.join(ROOT, "img")));
+app.use("/js", express.static(path.join(ROOT, "js")));
+app.use("/src", express.static(path.join(ROOT, "src")));
+
+app.listen(PORT, () => {
+  console.log(`Server berjalan di http://localhost:${PORT}`);
+});

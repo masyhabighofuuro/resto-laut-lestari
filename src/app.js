@@ -123,3 +123,46 @@ document.addEventListener("alpine:init", () => {
     },
   });
 });
+
+// Form Validation
+const checkoutButton = document.querySelector(".checkout-button");
+checkoutButton.disabled = true;
+const form = document.querySelector("#checkoutForm");
+form.addEventListener("keyup", function () {
+  for (let i = 0; i < form.elements.length; i++) {
+    if (form.elements[i].value.length !== 0) {
+      checkoutButton.classList.remove("disabled");
+      checkoutButton.classList.add("disabled");
+    } else {
+      return false;
+    }
+  }
+  checkoutButton.disabled = false;
+  checkoutButton.classList.remove("disabled");
+});
+
+// kirim data ketika tombol checkout di klik
+checkoutButton.addEventListener("click", async (e) => {
+  e.preventDefault();
+  const formData = new FormData(form);
+  const data = new URLSearchParams(formData);
+  // meminta transaction token menggunakan ajax / fetch
+  try {
+    const response = await fetch("/api/place-order", {
+      method: "POST",
+      body: data,
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.token) {
+      throw new Error(result.error || "Gagal membuat token pembayaran");
+    }
+    window.snap.pay(result.token, {
+      onSuccess: (res) => console.log(res),
+      onPending: (res) => console.log(res),
+      onError: (res) => console.error(res),
+      onClose: () => console.log("Snap ditutup"),
+    });
+  } catch (error) {
+    console.log(error.message);
+  }
+});
