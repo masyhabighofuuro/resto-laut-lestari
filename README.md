@@ -66,23 +66,53 @@ resto-laut-lestari/
 
 ## Konfigurasi Midtrans
 
-1. Masuk ke [dashboard Midtrans](https://dashboard.midtrans.com) dan pilih environment **Sandbox**.
+Midtrans memiliki dua environment. Pilih salah satu sesuai kebutuhan, lalu sesuaikan `.env` dan URL Snap.js.
+
+### Sandbox (Pengembangan)
+
+1. Masuk ke [dashboard Midtrans](https://dashboard.midtrans.com) dan aktifkan mode **Sandbox**.
 2. Buka **Settings > Access Keys**, lalu salin **Server Key** dan **Client Key**.
 3. Salin template konfigurasi: `cp .env.example .env`.
 4. Isi variabel berikut pada `.env`:
+
+   ```env
+   MIDTRANS_IS_PRODUCTION=false
+   MIDTRANS_SERVER_KEY=SB-Mid-server-...
+   MIDTRANS_CLIENT_KEY=SB-Mid-client-...
+   ```
+
+5. Pastikan Snap.js di `index.html` memakai URL Sandbox:
+   `https://app.sandbox.midtrans.com/snap/snap.js`
+6. Uji pembayaran menggunakan [kartu uji Midtrans](https://docs.midtrans.com/docs/testing-payment-on-sandbox).
+
+### Production
+
+1. Aktifkan environment **Production** pada dashboard Midtrans. Aktivasi memerlukan verifikasi dan persetujuan akun bisnis.
+2. Ambil kredensial Production pada **Settings > Access Keys** (tanpa prefix `SB-`).
+3. Sesuaikan `.env`:
+
+   ```env
+   MIDTRANS_IS_PRODUCTION=true
+   MIDTRANS_SERVER_KEY=Mid-server-...
+   MIDTRANS_CLIENT_KEY=Mid-client-...
+   ```
+
+4. Ganti URL Snap.js di `index.html` menjadi:
+   `https://app.midtrans.com/snap/snap.js`
+5. Daftarkan dan setujui domain serta URL notifikasi (webhook) pada dashboard Production.
+6. Opsional: isi `MIDTRANS_SIGNATURE_SECRET_KEY` untuk verifikasi notifikasi.
+
+### Referensi Variabel
 
 | Variabel | Wajib | Keterangan |
 | --- | --- | --- |
 | `PORT` | Tidak | Port server, default `3000`. |
 | `MIDTRANS_IS_PRODUCTION` | Ya | `false` untuk Sandbox, `true` untuk Production. |
-| `MIDTRANS_SERVER_KEY` | Ya | Hanya digunakan di sisi server. |
-| `MIDTRANS_CLIENT_KEY` | Ya | Disuntikkan ke halaman untuk Snap.js. |
+| `MIDTRANS_SERVER_KEY` | Ya | Hanya digunakan di sisi server; format berbeda per environment. |
+| `MIDTRANS_CLIENT_KEY` | Ya | Disuntikkan ke halaman untuk Snap.js; format berbeda per environment. |
 | `MIDTRANS_SIGNATURE_SECRET_KEY` | Tidak | Untuk verifikasi webhook. |
 
-5. Sesuaikan URL Snap.js di `index.html` dengan environment:
-   - Sandbox: `https://app.sandbox.midtrans.com/snap/snap.js`
-   - Production: `https://app.midtrans.com/snap/snap.js`
-6. Uji pembayaran menggunakan [kartu uji Midtrans](https://docs.midtrans.com/docs/testing-payment-on-sandbox).
+> Restart server setelah mengubah `.env` karena konfigurasi dibaca saat startup.
 
 ## Menjalankan Aplikasi
 
