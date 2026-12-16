@@ -141,8 +141,15 @@ html { scrollbar-gutter: stable; }
   --bs-offcanvas-color: var(--bg-color);
   border-left: 1px solid color-mix(in srgb, var(--primary-color) 60%, transparent);
 }
-#cartOffcanvas .offcanvas-header,
+#cartOffcanvas .offcanvas-header {
+  border-bottom: 1px dashed color-mix(in srgb, var(--bg-color) 50%, transparent);
+}
+
+/* Daftar item di dalam keranjang */
 #cartOffcanvas .cart-item {
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.9rem 0;
   border-bottom: 1px dashed color-mix(in srgb, var(--bg-color) 50%, transparent);
 }
 #cartOffcanvas .cart-item img {
@@ -152,14 +159,80 @@ html { scrollbar-gutter: stable; }
   border-radius: 15%;
   flex-shrink: 0;
 }
-#cartOffcanvas .item-price { font-size: 0.95rem; line-height: 1.8; }
-.form-container .form-control:focus,
+#cartOffcanvas .cart-item-info { flex: 1; min-width: 0; }
+#cartOffcanvas .cart-item-name { font-size: 1rem; font-weight: 700; margin-bottom: 0.15rem; }
+#cartOffcanvas .cart-item-price { font-size: 0.85rem; opacity: 0.8; margin-bottom: 0.5rem; }
+#cartOffcanvas .cart-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+#cartOffcanvas .cart-item-qty {
+  min-width: 2.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1 !important;
+}
+#cartOffcanvas .cart-item-subtotal { font-weight: 600; white-space: nowrap; }
+#cartOffcanvas .cart-empty { padding: 3rem 0; opacity: 0.85; }
+#cartOffcanvas .cart-empty svg { width: 3rem; height: 3rem; margin-bottom: 0.75rem; }
+
+/* Footer keranjang: total & form pemesan */
+#cartOffcanvas .offcanvas-footer {
+  border-top: 1px dashed color-mix(in srgb, var(--bg-color) 50%, transparent);
+  padding: 1rem 1.5rem;
+}
+#cartOffcanvas .cart-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+}
+#cartOffcanvas .form-container { padding: 0; margin: 0; }
+#cartOffcanvas .form-container h5 { font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
+#cartOffcanvas .form-container label { display: block; margin-bottom: 0.6rem; }
+#cartOffcanvas .form-container label span {
+  display: block;
+  font-size: 0.8rem;
+  margin-bottom: 0.2rem;
+}
+#cartOffcanvas .form-container input:not([type="hidden"]) {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--bg-color) 40%, transparent);
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: inherit;
+}
+#cartOffcanvas .form-container input:not([type="hidden"]):focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 0.25rem rgba(var(--primary-rgb), 0.3);
+}
+#cartOffcanvas .checkout-button {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  margin-top: 0.25rem;
+  border: 1px solid var(--primary-color);
+  border-radius: 0.5rem;
+  background-color: var(--primary-color);
+  color: var(--white-color);
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+#cartOffcanvas .checkout-button:hover {
+  background-color: color-mix(in srgb, var(--primary-color) 85%, black);
+}
+#cartOffcanvas .checkout-button.disabled { background-color: #999; border-color: #999; opacity: 1; }
+
 .contact-form .form-control:focus {
   border-color: var(--primary-color) !important;
   box-shadow: 0 0 0 0.25rem rgba(var(--primary-rgb), 0.3);
 }
-.form-container { border-top: 1px dashed var(--white-color); margin-top: 1rem; padding: 1rem 0; }
-.form-container .checkout-button.disabled { background-color: #999; border-color: #999; opacity: 1; }
 
 /* ---------- 5. Hero & About ---------- */
 .hero {
@@ -316,3 +389,37 @@ html { scrollbar-gutter: stable; }
 .footer .credit a { color: var(--white-color); text-decoration: none; transition: color 0.2s ease; }
 .footer .links a:hover,
 .footer .credit a:hover { color: rgb(202, 194, 178); text-decoration: underline; }
+
+/* ---------- 9. Highlighter pencarian ---------- */
+mark.search-highlight,
+.search-highlight {
+  background-color: var(--primary-color);
+  color: var(--white-color);
+  padding: 0 0.15em;
+  border-radius: 0.2em;
+  scroll-margin-top: 5rem;
+}
+
+/* Indikator & tombol navigasi di bar searchForm */
+.navbar-resto .search-form .search-counter {
+  min-width: 4.2rem;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.navbar-resto .search-form .search-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.55rem;
+}
+.navbar-resto .search-form .search-nav-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* Hasil yang sedang dipilih lewat tombol panah */
+.search-highlight.is-active {
+  background-color: #ffb703;
+  color: #1a1a1a;
+  box-shadow: 0 0 0 2px #1a1a1a;
+}
