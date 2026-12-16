@@ -1,0 +1,318 @@
+/* =========================================================
+   Resto Laut Lestari — custom.css
+   Basis styling: Bootstrap 5.3 (CDN). File ini hanya berisi
+   yang tidak disediakan Bootstrap: token tema, override tombol,
+   navbar, offcanvas keranjang, mask hero/about, kartu bundling,
+   rating bintang, modal detail, scrollbar, & aksesibilitas.
+   ========================================================= */
+
+/* ---------- 1. Tema, tombol, & scrollbar ---------- */
+:root {
+  --primary-color: #1a7a9a;
+  --primary-rgb: 26, 122, 154;
+  --bg-color: rgb(250, 246, 240);
+  --opposite-bg-color: black;
+  --white-color: white;
+  --bs-primary: #1a7a9a;
+  --bs-primary-rgb: 26, 122, 154;
+  --bs-body-bg: rgb(250, 246, 240);
+  --bs-body-bg-rgb: 250, 246, 240;
+  --bs-body-color: black;
+  --bs-body-font-family: "Poppins", sans-serif;
+}
+
+/* .btn-primary dari CDN men-hardcode warna, jadi di-override di sini */
+.btn-primary {
+  --bs-btn-color: var(--white-color);
+  --bs-btn-bg: var(--primary-color);
+  --bs-btn-border-color: var(--primary-color);
+  --bs-btn-hover-color: var(--white-color);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--primary-color) 85%, black);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--primary-color) 85%, black);
+  --bs-btn-focus-shadow-rgb: var(--primary-rgb);
+  --bs-btn-active-color: var(--white-color);
+  --bs-btn-active-bg: color-mix(in srgb, var(--primary-color) 72%, black);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--primary-color) 72%, black);
+  --bs-btn-disabled-color: var(--white-color);
+  --bs-btn-disabled-bg: var(--primary-color);
+  --bs-btn-disabled-border-color: var(--primary-color);
+}
+
+/* Offset anchor agar tidak tertutup navbar fixed */
+section[id] { scroll-margin-top: 4.5rem; }
+
+/* Scrollbar tipis bertema untuk halaman dan isi keranjang */
+html,
+#cartOffcanvas .offcanvas-body {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--primary-color) 60%, transparent) transparent;
+}
+html { scrollbar-gutter: stable; }
+#cartOffcanvas .offcanvas-body::-webkit-scrollbar { width: 0.8rem; }
+#cartOffcanvas .offcanvas-body::-webkit-scrollbar-track { background: transparent; }
+#cartOffcanvas .offcanvas-body::-webkit-scrollbar-thumb {
+  background-color: var(--primary-color);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+/* ---------- 2. Aksesibilitas ---------- */
+:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+}
+.navbar-resto :focus-visible,
+.detail-modal :focus-visible,
+#cartOffcanvas :focus-visible,
+.footer :focus-visible { outline-color: var(--bg-color); }
+.navbar-resto .btn:focus-visible,
+.detail-modal .btn:focus-visible,
+#cartOffcanvas .btn:focus-visible {
+  outline: 3px solid var(--bg-color);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- 3. Navbar & pencarian ---------- */
+.navbar-resto {
+  background-color: color-mix(in srgb, var(--opposite-bg-color) 82%, transparent);
+  border-bottom: 2px solid var(--primary-color);
+  padding: 1rem 4%;
+}
+.navbar-resto .navbar-brand { font-size: 1.75rem; font-weight: 700; font-style: italic; color: var(--white-color); }
+.navbar-resto .navbar-brand:hover,
+.navbar-resto .navbar-brand:focus { color: var(--white-color); }
+.navbar-resto .navbar-brand span { color: var(--primary-color); }
+.navbar-resto .nav-link { color: var(--white-color); font-size: 1.05rem; margin: 0 0.5rem; }
+.navbar-resto .nav-link:hover,
+.navbar-resto .nav-link:focus { color: var(--primary-color); transition: color 0.2s; }
+.navbar-resto .navbar-extra a {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0.45rem;
+  color: var(--white-color);
+  text-decoration: none;
+}
+.navbar-resto .navbar-extra a:hover,
+.navbar-resto .navbar-extra a:focus-visible { color: var(--primary-color); }
+.navbar-resto .navbar-toggler { border-color: rgba(255, 255, 255, 0.4); margin-left: 0.5rem; }
+.navbar-resto .navbar-toggler:focus { box-shadow: 0 0 0 0.15rem rgba(var(--primary-rgb), 0.5); }
+/* Desktop 992-1199px: sebar merata; >=1200px: kelompok rapat di tengah */
+@media (min-width: 992px) {
+  .navbar-resto #mainNav .navbar-nav { width: 100%; justify-content: space-around; }
+}
+@media (min-width: 1200px) {
+  .navbar-resto #mainNav .navbar-nav { width: fit-content; margin-inline: auto; justify-content: center; gap: 1.5rem; }
+}
+.navbar-resto .search-form {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 4%;
+  width: min(50rem, 92%);
+  z-index: 1;
+}
+.navbar-resto .search-form .input-group-text { background-color: var(--bg-color); color: var(--opposite-bg-color); }
+.navbar-resto .search-form .form-control { font-size: 1.05rem; }
+@media (max-width: 575.98px) {
+  .navbar-resto { padding: 0.55rem 3%; }
+  .navbar-resto .container-fluid { padding-inline: 0.5rem; }
+  .navbar-resto .navbar-brand { font-size: 1.25rem; }
+  .navbar-resto .nav-link { font-size: 0.95rem; margin-inline: 0.25rem; }
+  .navbar-resto .navbar-extra a { margin-inline: 0.3rem; }
+  .navbar-resto .search-form { right: 3%; width: 94%; }
+}
+
+/* ---------- 4. Keranjang (offcanvas Bootstrap) ---------- */
+#shopping-cart-button { position: relative; }
+#shopping-cart-button .qty-badge { position: absolute; top: -0.55rem; right: -0.75rem; font-size: 0.65rem; }
+#cartOffcanvas {
+  --bs-offcanvas-width: min(35rem, 100vw);
+  --bs-offcanvas-bg: color-mix(in srgb, var(--opposite-bg-color) 90%, transparent);
+  --bs-offcanvas-color: var(--bg-color);
+  border-left: 1px solid color-mix(in srgb, var(--primary-color) 60%, transparent);
+}
+#cartOffcanvas .offcanvas-header,
+#cartOffcanvas .cart-item {
+  border-bottom: 1px dashed color-mix(in srgb, var(--bg-color) 50%, transparent);
+}
+#cartOffcanvas .cart-item img {
+  width: 4rem;
+  height: 4rem;
+  object-fit: cover;
+  border-radius: 15%;
+  flex-shrink: 0;
+}
+#cartOffcanvas .item-price { font-size: 0.95rem; line-height: 1.8; }
+.form-container .form-control:focus,
+.contact-form .form-control:focus {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 0.25rem rgba(var(--primary-rgb), 0.3);
+}
+.form-container { border-top: 1px dashed var(--white-color); margin-top: 1rem; padding: 1rem 0; }
+.form-container .checkout-button.disabled { background-color: #999; border-color: #999; opacity: 1; }
+
+/* ---------- 5. Hero & About ---------- */
+.hero {
+  background: url("../img/header-bg.webp") center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(var(--opposite-bg-color) 80%, transparent);
+  mask-image: linear-gradient(var(--opposite-bg-color) 80%, transparent);
+}
+.hero h1 { color: var(--opposite-bg-color); text-shadow: 2px 2px 4px var(--white-color), 0 0 5px var(--white-color); }
+.hero p {
+  max-width: 40rem;
+  font-size: clamp(1.05rem, 2.6vw, 1.5rem);
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--opposite-bg-color);
+  text-shadow: 1px 1px 2px var(--white-color), 0 0 3px var(--white-color);
+}
+.about-img {
+  width: 92%;
+  max-width: 100%;
+  height: auto;
+  -webkit-mask: url(../img/menu/noun_blob_163427_@700.png) 50% 0% / 90% no-repeat;
+  mask: url(../img/menu/noun_blob_163427_@700.png) 50% 0% / 90% no-repeat;
+}
+.about-copy p { font-size: 1rem; line-height: 1.6; }
+.about-copy p:last-child { margin-bottom: 0; }
+@media (min-width: 768px) { .about-copy p { font-size: 1.15rem; } }
+
+/* ---------- 6. Menu & Menu Bundling ---------- */
+.menu-intro,
+.contact-intro { max-width: 40rem; }
+.menu-card-image { width: 100%; max-width: 12rem; aspect-ratio: 1 / 1; object-fit: cover; }
+.menu-bundling h2 { position: relative; z-index: 2; }
+/* Glow putih pada kata "Bundling" agar tidak terlalu kontras dengan badge diskon */
+.menu-bundling h2 .text-primary {
+  text-shadow: 0 0 2px var(--white-color), 0 0 5px var(--white-color), 0 0 8px var(--white-color), 0 0 10px var(--white-color);
+}
+/* Badge diskon melayang di ujung kanan judul */
+.menu-bundling .discount {
+  position: absolute;
+  z-index: 1;
+  top: -0.6rem;
+  right: -3.25rem;
+  margin: 0;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--bg-color);
+  background-color: rgb(230, 0, 0);
+  border: 2px dashed var(--white-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0.4rem rgb(230, 0, 0), 0 0 0.4rem rgb(230, 0, 0), 0 0 0.4rem rgb(230, 0, 0), 0 0 0.4rem rgb(230, 0, 0);
+  transform: rotate(15deg);
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .menu-bundling .discount { right: -4.5rem; padding: 0.35rem 1.1rem; font-size: 1.1rem; border-radius: 0.9rem; }
+}
+@media (min-width: 1200px) {
+  .menu-bundling .discount { top: -1.2rem; right: -6rem; padding: 0.5rem 1.5rem; font-size: 1.35rem; border-radius: 1rem; }
+}
+.bundling-card { border: 1.5px solid var(--primary-color); background-color: rgb(243, 238, 228, 0.6); }
+.bundling-icons a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  margin: 0.3rem;
+  color: var(--opposite-bg-color);
+  border: 1px solid var(--primary-color);
+  border-radius: 50%;
+  text-decoration: none;
+}
+.bundling-icons a:hover,
+.bundling-icons a:focus-visible { background-color: var(--primary-color); color: var(--bg-color); }
+.bundling-image { padding: 1rem 0; }
+.bundling-image img { width: 100%; max-width: 20rem; aspect-ratio: 1 / 1; height: auto; object-fit: cover; }
+.bundling-stars { position: relative; font-size: 1.7rem; padding: 0.8rem; color: var(--primary-color); }
+.bundling-stars .starfull { fill: gold; width: 2rem; height: 2rem; }
+.bundling-stars .star-part { position: absolute; display: inline-block; width: 2rem; height: 2rem; top: 1.17rem; }
+.bundling-stars .star-part svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--primary-color); }
+.bundling-stars .star-part .starempty { fill: none; }
+.bundling-stars .star-part .starpartial {
+  fill: gold;
+  /* 6.25% dan 87.5% = lebar bentuk bintang Feather (x 1.5 s/d 22.5 dari 24) */
+  clip-path: inset(0 calc(100% - (6.25% + var(--r) * 87.5%)) 0 0);
+}
+.bundling-stars .star-4 { --r: 0.4; }
+.bundling-stars .star-5 { --r: 0.5; }
+.bundling-stars .star-6 { --r: 0.6; }
+.bundling-stars .star-7 { --r: 0.7; }
+.bundling-stars .star-8 { --r: 0.8; }
+.bundling-stars .star-9 { --r: 0.9; }
+.bundling-price { font-size: 1.3rem; font-weight: bold; }
+.bundling-price .originalPrice { text-decoration: line-through; font-weight: lighter; font-size: 1rem; }
+
+/* ---------- 7. Modal detail ---------- */
+.modal-backdrop { --bs-backdrop-bg: var(--bg-color); --bs-backdrop-opacity: 0.8; }
+.detail-modal .modal-dialog { max-width: min(92vw, 70rem); }
+.detail-modal .modal-content {
+  background-color: color-mix(in srgb, var(--opposite-bg-color) 88%, transparent);
+  color: var(--bg-color);
+  border: 1px solid var(--bg-color);
+  border-radius: 0.5rem;
+}
+.detail-modal .detail-modal-close {
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--bg-color);
+  background-color: transparent;
+  border: 0;
+  border-radius: 50%;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.detail-modal .detail-modal-close:hover,
+.detail-modal .detail-modal-close:focus-visible { color: var(--primary-color); background-color: var(--bg-color); }
+.detail-modal-img {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  margin-inline: auto;
+}
+.detail-modal .modal-body p { font-size: 1rem; line-height: 1.7; text-align: justify; }
+.detail-modal .bundling-stars { color: gold; padding: 0.5rem 0; }
+.detail-modal .bundling-stars .star-part svg { stroke: gold; }
+@media (max-width: 575.98px) {
+  .detail-modal-img { max-height: 15rem; }
+  .detail-modal .modal-body p { font-size: 0.95rem; text-align: left; }
+}
+
+/* ---------- 8. Contact & Footer ---------- */
+.contact-panel { background-color: rgb(234, 228, 216); }
+.contact-map { position: relative; min-height: 24rem; }
+.contact-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@media (max-width: 767.98px) { .contact-map { min-height: 20rem; } }
+@media (max-width: 575.98px) { .contact-map { min-height: 18rem; } }
+.footer .socials a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--white-color);
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+.footer .socials img { width: 1.7rem; height: auto; }
+.footer .socials a:hover { transform: scale(1.1); }
+.footer .links a,
+.footer .credit a { color: var(--white-color); text-decoration: none; transition: color 0.2s ease; }
+.footer .links a:hover,
+.footer .credit a:hover { color: rgb(202, 194, 178); text-decoration: underline; }

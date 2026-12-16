@@ -13,15 +13,22 @@
     />
     <!-- Feather Icons -->
     <script src="https://unpkg.com/feather-icons"></script>
+    <!-- Bootstrap CSS (sebelum custom.css agar custom style bisa override) -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+      crossorigin="anonymous"
+    />
     <!-- My Styles -->
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/custom.css" />
+    <!-- App (defer agar DOM siap; diletakkan sebelum Alpine supaya listener alpine:init terpasang lebih dulu) -->
+    <script src="src/app.js" defer></script>
     <!-- AlpineJS -->
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.12/dist/cdn.min.js"
     ></script>
-    <!-- App -->
-    <script src="src/app.js" async></script>
     <!-- Midtrans -->
     <script
       type="text/javascript"
@@ -31,38 +38,110 @@
   </head>
   <body>
     <!-- Navbar start -->
-    <nav class="navbar" x-data>
-      <a href="#" class="navbar-logo">resto<span>lautlestari</span>.</a>
-      <div class="navbar-nav">
-        <a href="#home">Home</a>
-        <a href="#about">Tentang Kami</a>
-        <a href="#menu">Menu</a>
-        <a href="#menu-bundling">Menu Bundling</a>
-        <a href="#contact">Kontak</a>
-      </div>
-      <div class="navbar-extra">
-        <a href="#" id="search-button"><i data-feather="search"></i></a>
-        <a href="#" id="shopping-cart-button">
-          <i data-feather="shopping-cart"></i>
-          <span
-            class="qty-badge"
-            x-show="$store.cart.qty"
-            x-text="$store.cart.qty"
-          ></span>
-        </a>
-        <a href="#" id="hamburger-menu"><i data-feather="menu"></i></a>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-resto fixed-top" x-data>
+      <div class="container-fluid">
+        <a href="#" class="navbar-brand navbar-logo"
+          >resto<span>lautlestari</span>.</a
+        >
+
+        <div class="navbar-extra d-flex align-items-center ms-auto order-lg-3">
+          <a
+            href="#"
+            id="search-button"
+            role="button"
+            aria-label="Cari"
+            data-bs-toggle="collapse"
+            data-bs-target="#searchForm"
+            aria-controls="searchForm"
+            aria-expanded="false"
+          >
+            <i data-feather="search"></i>
+          </a>
+          <a
+            href="#"
+            id="shopping-cart-button"
+            role="button"
+            aria-label="Keranjang"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#cartOffcanvas"
+            aria-controls="cartOffcanvas"
+          >
+            <i data-feather="shopping-cart"></i>
+            <span
+              class="qty-badge badge rounded-pill text-bg-danger"
+              x-show="$store.cart.qty"
+              x-text="$store.cart.qty"
+            ></span>
+          </a>
+        </div>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          id="hamburger-menu"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNav"
+          aria-controls="mainNav"
+          aria-expanded="false"
+          aria-label="Buka navigasi"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse order-lg-2" id="mainNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+            <li class="nav-item">
+              <a class="nav-link" href="#about">Tentang Kami</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="#menu">Menu</a></li>
+            <li class="nav-item">
+              <a class="nav-link" href="#menu-bundling">Menu Bundling</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#contact">Kontak</a>
+            </li>
+          </ul>
+        </div>
       </div>
 
       <!-- Search Form Start -->
-
-      <div class="search-form">
-        <input type="search" id="search-box" placeholder="Cari disini..." />
-        <label for="search-box"><i data-feather="search"></i></label>
+      <div class="collapse search-form" id="searchForm">
+        <div class="input-group">
+          <input
+            type="search"
+            id="search-box"
+            class="form-control"
+            placeholder="Cari disini..."
+            aria-label="Cari menu"
+          />
+          <label class="input-group-text" for="search-box">
+            <i data-feather="search"></i>
+          </label>
+        </div>
       </div>
       <!-- Search Form End -->
+    </nav>
+    <!-- Navbar end -->
 
-      <!-- Shopping Cart Start -->
-      <div class="shopping-cart">
+    <!-- Shopping Cart Offcanvas start -->
+    <div
+      class="offcanvas offcanvas-end"
+      tabindex="-1"
+      id="cartOffcanvas"
+      aria-labelledby="cartOffcanvasLabel"
+      x-data
+    >
+      <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="cartOffcanvasLabel">Keranjang</h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="offcanvas"
+          aria-label="Tutup keranjang"
+        ></button>
+      </div>
+      <div class="offcanvas-body">
         <template x-for="item in $store.cart.items" :key="item.id">
           <div class="cart-item">
             <img :src="`img/bundling-image/${item.img}`" :alt="item.name" />
@@ -92,7 +171,9 @@
             </div>
           </div>
         </template>
-        <h4 x-show="!$store.cart.items.length">Cart is empty</h4>
+        <h4 class="text-center" x-show="!$store.cart.items.length">
+          Cart is empty
+        </h4>
         <h4 class="totalHarga" x-show="$store.cart.items.length">
           Total :
           <span x-text="$store.cart.formatPrice($store.cart.totalHarga)"></span>
@@ -138,32 +219,40 @@
           </form>
         </div>
       </div>
-      <!-- Shopping Cart End -->
-    </nav>
-    <!-- Navbar end -->
+    </div>
+    <!-- Shopping Cart Offcanvas end -->
 
     <!-- Hero Section start -->
-    <section class="hero" id="home">
-      <main class="content">
-        <h1><span>Hidangan Laut</span> yang Lezat</h1>
-        <p>
+    <section class="hero min-vh-100 d-flex align-items-center" id="home">
+      <div class="container text-center">
+        <h1 class="display-1 fw-bold">
+          <span class="text-primary">Hidangan Laut</span> yang Lezat
+        </h1>
+        <p class="mx-auto mt-3 mt-md-4 mb-0">
           Nikmati hidangan laut segar dengan cita rasa autentik, menggugah
           selera.
         </p>
-      </main>
+      </div>
     </section>
     <!-- Hero Section end -->
 
     <!-- About Section start -->
 
-    <section id="about" class="about">
-      <h2><span>Tentang</span> Kami</h2>
-      <div class="row">
-        <div class="about-img">
-          <img src="img/tentang-kami.png" alt="Tentang Kami" />
-        </div>
-        <div class="content">
-          <h3>Kenapa harus resto laut lestari?</h3>
+    <section id="about" class="about py-5">
+      <div class="container">
+        <h2 class="text-center fw-bold mb-4 mb-md-5">
+          <span class="text-primary">Tentang</span> Kami
+        </h2>
+        <div class="row align-items-center g-4">
+          <div class="col-12 col-lg-6 text-center">
+            <img
+              src="img/tentang-kami.png"
+              alt="Tentang Kami"
+              class="about-img img-fluid"
+            />
+          </div>
+          <div class="col-12 col-lg-6 about-copy">
+            <h3 class="fw-bold mb-3">Kenapa harus resto laut lestari?</h3>
           <p>
             Resto Laut Lestari adalah tempat menikmati hidangan laut dalam
             suasana hangat dengan pemandangan pantai yang memukau. Setiap
@@ -187,6 +276,7 @@
             pelayanan tulus, dan potensi lokal, Resto Laut Lestari ingin menjadi
             pilihan untuk menikmati hidangan laut dan kebersamaan.
           </p>
+          </div>
         </div>
       </div>
     </section>
@@ -194,527 +284,712 @@
     <!-- About Section end -->
 
     <!-- Menu Section start -->
+    <section id="menu" class="menu py-5">
+      <div class="container">
+        <h2 class="text-center fw-bold mb-4 mb-md-5">
+          <span class="text-primary">Menu</span> Kami
+        </h2>
 
-    <section id="menu" class="menu">
-      <h2><span>Menu</span> Kami</h2>
-      <h3 class="title-type">Menu Makanan</h3>
-      <p>
-        Nikmati hidangan laut segar, diracik dengan beragam bumbu untuk kuliner
-        lezat dan pengalaman yang berkesan.
-      </p>
-      <div class="row">
-        <div class="menu-card seafood">
-          <img
-            src="img/menu/udang-bakar-madu.jpg"
-            alt="Udang Bakar Madu"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title food">Udang Bakar Madu</h3>
-          <p class="menu-card-class">Rp 40.000,-</p>
+        <h3 class="h3 fw-bold d-inline-block border-bottom border-2 border-primary pt-4 pb-1 mb-3">
+          Menu Makanan
+        </h3>
+        <p class="menu-intro mb-4">
+          Nikmati hidangan laut segar, diracik dengan beragam bumbu untuk kuliner
+          lezat dan pengalaman yang berkesan.
+        </p>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4 justify-content-center text-center">
+          <div class="col menu-card">
+            <img src="img/menu/udang-bakar-madu.jpg" alt="Udang Bakar Madu" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Udang Bakar Madu</h3>
+            <p class="menu-card-class mb-0">Rp 40.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/cakalang-bakar.jpg" alt="Cakalang Bakar" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Cakalang Bakar</h3>
+            <p class="menu-card-class mb-0">Rp 55.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/cumi-goreng-tepung.jpg" alt="Cumi Goreng Tepung" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Cumi Goreng Tepung</h3>
+            <p class="menu-card-class mb-0">Rp 30.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/kepiting-asam-manis.jpg" alt="Kepiting Asam Manis" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Kepiting Asam Manis</h3>
+            <p class="menu-card-class mb-0">Rp 70.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/kerang-asam-manis.jpg" alt="Kerang Saus Padang" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Kerang Saus Padang</h3>
+            <p class="menu-card-class mb-0">Rp 32.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/cumi-hitam.jpg" alt="Cumi Hitam" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Cumi Hitam</h3>
+            <p class="menu-card-class mb-0">Rp 35.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/gurame-asam-manis.jpg" alt="Gurame Asam Manis" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Gurame Asam Manis</h3>
+            <p class="menu-card-class mb-0">Rp 45.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/pepes-ikan.jpeg" alt="Pepes Ikan" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Pepes Ikan</h3>
+            <p class="menu-card-class mb-0">Rp 32.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/pindang-ikan.jpg" alt="Sop Ikan Kuah Kuning" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Sop Ikan Kuah Kuning</h3>
+            <p class="menu-card-class mb-0">Rp 42.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/udang-goreng-mentega.jpg" alt="Udang Goreng Mentega" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Udang Goreng Mentega</h3>
+            <p class="menu-card-class mb-0">Rp 40.000,-</p>
+          </div>
         </div>
-        <div class="menu-card seafood">
-          <img
-            src="img/menu/cakalang-bakar.jpg"
-            alt="Cakalang Bakar"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title food">Cakalang Bakar</h3>
-          <p class="menu-card-class">Rp 55.000,-</p>
+
+        <h3 class="h3 fw-bold d-inline-block border-bottom border-2 border-primary pt-4 pb-1 mb-3">
+          Menu Karbo &amp; Sambal
+        </h3>
+        <p class="menu-intro mb-4">
+          Lengkapi hidangan laut dengan pilihan karbohidrat seperti nasi putih dan
+          kentang goreng, serta aneka sambal pelengkap.
+        </p>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4 justify-content-center text-center">
+          <div class="col menu-card">
+            <img src="img/menu/nasi-putih.jpg" alt="Nasi Putih" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Nasi Putih</h3>
+            <p class="menu-card-class mb-0">Rp 8.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/kentang-goreng.jpg" alt="Kentang Goreng" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Kentang Goreng</h3>
+            <p class="menu-card-class mb-0">Rp 15.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/sambal-kecap.jpg" alt="Sambal Kecap" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Sambal Kecap</h3>
+            <p class="menu-card-class mb-0">Rp 5.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/Sambal-Dabu-Dabu.jpg" alt="Sambal Dabu-dabu" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Sambal Dabu-dabu</h3>
+            <p class="menu-card-class mb-0">Rp 11.000,-</p>
+          </div>
         </div>
-        <div class="menu-card seafood">
-          <img
-            src="img/menu/cumi-goreng-tepung.jpg"
-            alt="Cumi Goreng Tepung"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title food">Cumi Goreng Tepung</h3>
-          <p class="menu-card-class">Rp 30.000,-</p>
-        </div>
-        <div class="menu-card seafood">
-          <img
-            src="img/menu/kepiting-asam-manis.jpg"
-            alt="Kepiting Asam Manis"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title food">Kepiting Asam Manis</h3>
-          <p class="menu-card-class">Rp 70.000,-</p>
-        </div>
-        <div class="menu-card seafood">
-          <img
-            src="img/menu/kerang-asam-manis.jpg"
-            alt="Kerang Saus Padang"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title food">Kerang Saus Padang</h3>
-          <p class="menu-card-class">Rp 32.000,-</p>
-        </div>
-        <div class="menu-card seafood">
-          <img
-            src="img/menu/cumi-hitam.jpg"
-            alt="Cumi Hitam"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title food">Cumi Hitam</h3>
-          <p class="menu-card-class">Rp 35.000,-</p>
-        </div>
-        <div class="menu-card seafood">
-          <img
-            src="img/menu/gurame-asam-manis.jpg"
-            alt="Gurame Asam Manis"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title food">Gurame Asam Manis</h3>
-          <p class="menu-card-class">Rp 45.000,-</p>
-        </div>
-        <div class="menu-card seafood">
-          <img
-            src="img/menu/pepes-ikan.jpeg"
-            alt="Pepes Ikan"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title food">Pepes Ikan</h3>
-          <p class="menu-card-class">Rp 32.000,-</p>
-        </div>
-        <div class="menu-card seafood">
-          <img
-            src="img/menu/pindang-ikan.jpg"
-            alt="Sop Ikan Kuah Kuning"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title food">Sop Ikan Kuah Kuning</h3>
-          <p class="menu-card-class">Rp 42.000,-</p>
-        </div>
-        <div class="menu-card seafood">
-          <img
-            src="img/menu/udang-goreng-mentega.jpg"
-            alt="Udang Goreng Mentega"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title food">Udang Goreng Mentega</h3>
-          <p class="menu-card-class">Rp 40.000,-</p>
-        </div>
-      </div>
-      <h3 class="title-type">Menu Karbo & Sambal</h3>
-      <p>
-        Lengkapi hidangan laut dengan pilihan karbohidrat seperti nasi putih dan
-        kentang goreng, serta aneka sambal pelengkap.
-      </p>
-      <div class="row">
-        <div class="menu-card">
-          <img
-            src="img/menu/nasi-putih.jpg"
-            alt="Nasi Putih"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title">Nasi Putih</h3>
-          <p class="menu-card-class">Rp 8.000,-</p>
-        </div>
-        <div class="menu-card">
-          <img
-            src="img/menu/kentang-goreng.jpg"
-            alt="Kentang Goreng"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title">Kentang Goreng</h3>
-          <p class="menu-card-class">Rp 15.000,-</p>
-        </div>
-        <div class="menu-card">
-          <img
-            src="img/menu/sambal-kecap.jpg"
-            alt="Sambal Kecap"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title">Sambal Kecap</h3>
-          <p class="menu-card-class">Rp 5.000,-</p>
-        </div>
-        <div class="menu-card wrapper-sambal-dabu">
-          <img
-            src="img/menu/Sambal-Dabu-Dabu.jpg"
-            alt="Sambal Dabu-dabu"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title Sambal-Dabu-Dabu">Sambal Dabu-dabu</h3>
-          <p class="menu-card-class">Rp 11.000,-</p>
-        </div>
-      </div>
-      <h3 class="title-type">Menu Minuman</h3>
-      <p>
-        Nikmati minuman segar, mulai dari air mineral hingga es jeruk, sebagai
-        pelengkap hidangan laut yang lezat.
-      </p>
-      <div class="row">
-        <div class="menu-card">
-          <img
-            src="img/menu/air-mineral.jpg"
-            alt="Air Mineral"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title">Air Mineral</h3>
-          <p class="menu-card-class">Rp 5.000,-</p>
-        </div>
-        <div class="menu-card">
-          <img
-            src="img/menu/es-jeruk.jpg"
-            alt="Es Jeruk"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title">Es Jeruk</h3>
-          <p class="menu-card-class">Rp 9.000,-</p>
-        </div>
-        <div class="menu-card">
-          <img
-            src="img/menu/es-kelapa-muda.jpg"
-            alt="Es Kelapa Muda"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title">Es Kelapa Muda</h3>
-          <p class="menu-card-class">Rp 12.000,-</p>
-        </div>
-        <div class="menu-card">
-          <img src="img/menu/es-teh.jpg" alt="Es Teh" class="menu-card-image" />
-          <h3 class="menu-card-title">Es Teh</h3>
-          <p class="menu-card-class">Rp 6.000,-</p>
-        </div>
-        <div class="menu-card">
-          <img
-            src="img/menu/teh-hangat.jpg"
-            alt="Teh Hangat"
-            class="menu-card-image"
-          />
-          <h3 class="menu-card-title">Teh Hangat</h3>
-          <p class="menu-card-class">Rp 5.000,-</p>
+
+        <h3 class="h3 fw-bold d-inline-block border-bottom border-2 border-primary pt-4 pb-1 mb-3">
+          Menu Minuman
+        </h3>
+        <p class="menu-intro mb-4">
+          Nikmati minuman segar, mulai dari air mineral hingga es jeruk, sebagai
+          pelengkap hidangan laut yang lezat.
+        </p>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4 justify-content-center text-center">
+          <div class="col menu-card">
+            <img src="img/menu/air-mineral.jpg" alt="Air Mineral" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Air Mineral</h3>
+            <p class="menu-card-class mb-0">Rp 5.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/es-jeruk.jpg" alt="Es Jeruk" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Es Jeruk</h3>
+            <p class="menu-card-class mb-0">Rp 9.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/es-kelapa-muda.jpg" alt="Es Kelapa Muda" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Es Kelapa Muda</h3>
+            <p class="menu-card-class mb-0">Rp 12.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/es-teh.jpg" alt="Es Teh" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Es Teh</h3>
+            <p class="menu-card-class mb-0">Rp 6.000,-</p>
+          </div>
+          <div class="col menu-card">
+            <img src="img/menu/teh-hangat.jpg" alt="Teh Hangat" class="menu-card-image img-fluid rounded-circle border border-2 border-primary" />
+            <h3 class="menu-card-title h6 fw-bold mt-3 mb-1">Teh Hangat</h3>
+            <p class="menu-card-class mb-0">Rp 5.000,-</p>
+          </div>
         </div>
       </div>
     </section>
     <!-- Menu Section end -->
 
     <!-- Menu-bundling Section start -->
-    <section class="menu-bundling" id="menu-bundling" x-data="menuBundling">
-      <h2>Menu <span>Bundling</span></h2>
-      <p class="discount"><span>10%</span> OFF!</p>
-      <p>
-        Nikmati paket bundling hidangan laut favorit, porsi pas untuk berbagi,
-        harga lebih hemat dengan pemesanan paket bundling.
-      </p>
-      <div class="row" x-effect="items; $nextTick(() => feather.replace())">
-        <template x-for="item in items" :key="item.id">
-          <div class="bundling-card">
-            <div class="bundling-icons">
-              <a href="#" @click.stop.prevent="$store.cart.add(item)"
-                ><i data-feather="shopping-cart"></i
-              ></a>
-              <a href="#" class="item-detail-button" :data-modal-id="item.id"
-                ><i data-feather="eye"></i
-              ></a>
-            </div>
-            <div class="bundling-image">
-              <img :src="'img/bundling-image/' + item.img" :alt="item.name" />
-            </div>
-            <div class="bundling-content">
-              <h3 x-text="item.name"></h3>
-              <div class="bundling-stars">
-                <template x-for="n in item.fullStars" :key="n">
-                  <i data-feather="star" class="starfull"></i>
-                </template>
-                <template x-if="item.partialStar">
-                  <span class="star-part" :class="item.partialStar">
-                    <i data-feather="star" class="starempty"></i>
-                    <i data-feather="star" class="starpartial"></i>
-                  </span>
-                </template>
-              </div>
-              <div class="bundling-price">
-                <span
-                  class="current-price"
-                  x-text="formatPrice(item.price)"
-                ></span>
-                <span
-                  class="originalPrice"
-                  x-text="formatPrice(item.originalPrice)"
-                ></span>
-              </div>
-            </div>
+    <section class="menu-bundling py-5" id="menu-bundling" x-data="menuBundling">
+      <div class="container">
+        <div class="text-center mb-3">
+          <div class="menu-bundling-title d-inline-block position-relative">
+            <h2 class="fw-bold mb-0">
+              Menu <span class="text-primary">Bundling</span>
+            </h2>
+            <p class="discount"><span>10%</span> OFF!</p>
           </div>
-        </template>
+        </div>
+        <p class="menu-intro text-center mx-auto mb-4 mb-md-5">
+          Nikmati paket bundling hidangan laut favorit, porsi pas untuk berbagi,
+          harga lebih hemat dengan pemesanan paket bundling.
+        </p>
+        <div
+          class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 justify-content-center"
+          x-effect="items; $nextTick(() => feather.replace())"
+        >
+          <template x-for="item in items" :key="item.id">
+            <div class="col">
+              <div class="bundling-card h-100 text-center p-4">
+                <div class="bundling-icons">
+                  <a
+                    href="#"
+                    @click.stop.prevent="$store.cart.add(item)"
+                    aria-label="Tambah ke keranjang"
+                    ><i data-feather="shopping-cart"></i
+                  ></a>
+                  <a
+                    href="#"
+                    class="item-detail-button"
+                    data-bs-toggle="modal"
+                    :data-bs-target="'#item-detail-modal' + item.id"
+                    :aria-label="'Lihat detail ' + item.name"
+                    ><i data-feather="eye"></i
+                  ></a>
+                </div>
+                <div class="bundling-image">
+                  <img
+                    :src="'img/bundling-image/' + item.img"
+                    :alt="item.name"
+                    class="img-fluid"
+                  />
+                </div>
+                <div class="bundling-content">
+                  <h3 class="h4 fw-bold" x-text="item.name"></h3>
+                  <div class="bundling-stars">
+                    <template x-for="n in item.fullStars" :key="n">
+                      <i data-feather="star" class="starfull"></i>
+                    </template>
+                    <template x-if="item.partialStar">
+                      <span class="star-part" :class="item.partialStar">
+                        <i data-feather="star" class="starempty"></i>
+                        <i data-feather="star" class="starpartial"></i>
+                      </span>
+                    </template>
+                  </div>
+                  <div class="bundling-price">
+                    <span
+                      class="current-price"
+                      x-text="formatPrice(item.price)"
+                    ></span>
+                    <span
+                      class="originalPrice"
+                      x-text="formatPrice(item.originalPrice)"
+                    ></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
       </div>
     </section>
     <!-- Menu-bundling Section end -->
 
     <!-- Contact Section start -->
-    <section id="contact" class="contact">
-      <h2>Kontak Kami</h2>
-      <p>Hubungi kami untuk reservasi dan informasi lebih lanjut.</p>
-      <div class="row">
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d473.2426613540558!2d114.39504970402295!3d-8.160421223381805!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd14447bc753bff%3A0xdf9333b28a35689c!2sWarung%20Dermaga%20Cinta!5e0!3m2!1sid!2sid!4v1793084038434!5m2!1sid!2sid"
-          allowfullscreen=""
-          loading="lazy"
-          referrerpolicy="strict-origin-when-cross-origin"
-          class="map"
-        ></iframe>
-        <form action="">
-          <div class="input-grup">
-            <i data-feather="user"></i>
-            <input type="text" placeholder="nama" />
+    <section id="contact" class="contact py-5">
+      <div class="container">
+        <h2 class="text-center fw-bold mb-2">Kontak Kami</h2>
+        <p class="contact-intro text-center mx-auto mb-4 mb-md-5">
+          Hubungi kami untuk reservasi dan informasi lebih lanjut.
+        </p>
+        <div class="row g-0 contact-panel">
+          <div class="col-12 col-lg-6 contact-map">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d473.2426613540558!2d114.39504970402295!3d-8.160421223381805!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd14447bc753bff%3A0xdf9333b28a35689c!2sWarung%20Dermaga%20Cinta!5e0!3m2!1sid!2sid!4v1793084038434!5m2!1sid!2sid"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              title="Lokasi Warung Dermaga Cinta di Google Maps"
+            ></iframe>
           </div>
-          <div class="input-grup">
-            <i data-feather="mail"></i>
-            <input type="mail" placeholder="e-mail" />
+          <div class="col-12 col-lg-6 p-4 p-md-5">
+            <form action="" class="contact-form">
+              <div class="input-group input-group-lg mb-3">
+                <span class="input-group-text bg-body border-dark">
+                  <i data-feather="user"></i>
+                </span>
+                <input
+                  type="text"
+                  class="form-control border-dark"
+                  placeholder="nama"
+                  aria-label="Nama"
+                />
+              </div>
+              <div class="input-group input-group-lg mb-3">
+                <span class="input-group-text bg-body border-dark">
+                  <i data-feather="mail"></i>
+                </span>
+                <input
+                  type="email"
+                  class="form-control border-dark"
+                  placeholder="e-mail"
+                  aria-label="E-mail"
+                />
+              </div>
+              <div class="input-group input-group-lg mb-3">
+                <span class="input-group-text bg-body border-dark">
+                  <i data-feather="phone"></i>
+                </span>
+                <input
+                  type="tel"
+                  class="form-control border-dark"
+                  placeholder="no.hp"
+                  aria-label="Nomor HP"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary w-100 py-3 fw-bold">
+                Kirim Pesan
+              </button>
+            </form>
           </div>
-          <div class="input-grup">
-            <i data-feather="phone"></i>
-            <input type="tel" placeholder="no.hp" />
-          </div>
-          <button type="submit" class="btn">Kirim Pesan</button>
-        </form>
+        </div>
       </div>
     </section>
     <!-- Contact Section end -->
 
     <!-- Footer start -->
-    <footer>
-      <div class="socials">
-        <a href="#"><i data-feather="instagram"></i></a>
-        <a href="#"><img src="img/x-logo-white.png" alt="x" /></a>
-        <a href="#"><i data-feather="facebook"></i></a>
-      </div>
-      <div class="links">
-        <a href="#home">Home</a>
-        <a href="#about">Tentang Kami</a>
-        <a href="#menu">Menu</a>
-        <a href="#contact">Kontak</a>
-      </div>
-      <div class="credit">
-        <p>Created by <a href="">masyhabighofuuro</a>. | &copy; 2026.</p>
+    <footer class="footer text-bg-primary text-center pt-4 pb-4 mt-5">
+      <div class="container">
+        <div
+          class="socials d-flex justify-content-center align-items-center gap-3 py-2"
+        >
+          <a href="#" class="text-white" aria-label="Instagram">
+            <i data-feather="instagram"></i>
+          </a>
+          <a href="#" class="text-white" aria-label="X">
+            <img src="img/x-logo-white.png" alt="X" />
+          </a>
+          <a href="#" class="text-white" aria-label="Facebook">
+            <i data-feather="facebook"></i>
+          </a>
+        </div>
+        <nav
+          class="links d-flex flex-wrap justify-content-center gap-3 gap-md-4 mb-3"
+          aria-label="Navigasi footer"
+        >
+          <a href="#home">Home</a>
+          <a href="#about">Tentang Kami</a>
+          <a href="#menu">Menu</a>
+          <a href="#contact">Kontak</a>
+        </nav>
+        <p class="credit mb-0 small">
+          Created by <a href="https://www.linkedin.com/in/masyhabi-ghofuuro-28b59535b/" target="_blank" class="fw-bold">masyhabighofuuro</a>. | &copy;
+          2026.
+        </p>
       </div>
     </footer>
     <!-- Footer end -->
 
     <!-- Modal Box Item Detail start -->
-    <div class="modal" id="item-detail-modal1">
-      <div class="modal-container">
-        <a href="#" class="close-icon"><i data-feather="x"></i></a>
-        <div class="modal-content">
-          <img
-            src="img/bundling-image/paket-hemat-duo.webp"
-            alt="Paket Hemat Duo"
-          />
-          <div class="bundling-content">
-            <h3>Paket Hemat Duo</h3>
-            <p>
-              Paket Hemat Duo cocok untuk menikmati sajian laut bersama pasangan
-              atau sahabat. Porsinya pas untuk makan siang santai, makan malam,
-              maupun akhir pekan. Perpaduan rasa gurih dan harga bundling yang
-              hemat menjadikannya pilihan praktis. Sajikan selagi hangat untuk
-              melengkapi momen makan berdua yang sederhana, nyaman, dan
-              berkesan.
-            </p>
-            <div class="bundling-stars">
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <span class="star-part star-9">
-                <i data-feather="star" class="starempty"></i>
-                <i data-feather="star" class="starpartial"></i>
-              </span>
+    <div
+      class="modal fade detail-modal"
+      id="item-detail-modal1"
+      tabindex="-1"
+      aria-labelledby="item-detail-modal1-title"
+      aria-hidden="true"
+      x-data="menuBundling"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content position-relative">
+          <button
+            type="button"
+            class="detail-modal-close position-absolute top-0 end-0 m-3"
+            data-bs-dismiss="modal"
+            aria-label="Tutup"
+          >
+            <i data-feather="x"></i>
+          </button>
+          <div class="modal-body p-4">
+            <div class="row g-4 align-items-center">
+              <div class="col-12 col-lg-5">
+                <img
+                  src="img/bundling-image/paket-hemat-duo.webp"
+                  alt="Paket Hemat Duo"
+                  class="detail-modal-img img-fluid w-100"
+                />
+              </div>
+              <div class="col-12 col-lg-7">
+                <h2 class="h3 fw-bold pe-5" id="item-detail-modal1-title">
+                  Paket Hemat Duo
+                </h2>
+                <p>
+                  Paket Hemat Duo cocok untuk menikmati sajian laut bersama
+                  pasangan atau sahabat. Porsinya pas untuk makan siang santai,
+                  makan malam, maupun akhir pekan. Perpaduan rasa gurih dan harga
+                  bundling yang hemat menjadikannya pilihan praktis. Sajikan
+                  selagi hangat untuk melengkapi momen makan berdua yang
+                  sederhana, nyaman, dan berkesan.
+                </p>
+                <div class="bundling-stars">
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <span class="star-part star-9">
+                    <i data-feather="star" class="starempty"></i>
+                    <i data-feather="star" class="starpartial"></i>
+                  </span>
+                </div>
+                <div class="bundling-price mb-3">
+                  <span class="current-price">Rp 57.000,-</span>
+                  <span class="originalPrice">Rp 63.000,-</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary d-inline-flex align-items-center gap-2"
+                  @click="$store.cart.add(items.find(i => i.id === 1)); bootstrap.Modal.getOrCreateInstance($el.closest('.modal')).hide()"
+                >
+                  <i data-feather="shopping-cart"></i>
+                  <span>add to cart</span>
+                </button>
+              </div>
             </div>
-            <div class="bundling-price">
-              Rp 57.000,- <span>Rp 63.000,-</span>
-            </div>
-            <a href="#"
-              ><i data-feather="shopping-cart"></i> <span>add to cart</span></a
-            >
           </div>
         </div>
       </div>
     </div>
-    <div class="modal" id="item-detail-modal2">
-      <div class="modal-container">
-        <a href="#" class="close-icon"><i data-feather="x"></i></a>
-        <div class="modal-content">
-          <img
-            src="img/bundling-image/paket-bakar-madu.webp"
-            alt="Paket Bakar Madu"
-          />
-          <div class="bundling-content">
-            <h3>Paket Bakar Madu</h3>
-            <p>
-              Paket Bakar Madu menghadirkan sajian laut dengan perpaduan rasa
-              manis gurih serta aroma bakaran menggoda. Nikmati bersama nasi
-              hangat untuk santapan yang lebih memuaskan. Cocok disajikan saat
-              berkumpul dengan keluarga atau teman, maupun untuk merayakan momen
-              spesial. Pilihan bundling ini praktis bagi pencinta hidangan bakar
-              yang lezat.
-            </p>
-            <div class="bundling-stars">
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <span class="star-part star-8">
-                <i data-feather="star" class="starempty"></i>
-                <i data-feather="star" class="starpartial"></i>
-              </span>
+    <div
+      class="modal fade detail-modal"
+      id="item-detail-modal2"
+      tabindex="-1"
+      aria-labelledby="item-detail-modal2-title"
+      aria-hidden="true"
+      x-data="menuBundling"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content position-relative">
+          <button
+            type="button"
+            class="detail-modal-close position-absolute top-0 end-0 m-3"
+            data-bs-dismiss="modal"
+            aria-label="Tutup"
+          >
+            <i data-feather="x"></i>
+          </button>
+          <div class="modal-body p-4">
+            <div class="row g-4 align-items-center">
+              <div class="col-12 col-lg-5">
+                <img
+                  src="img/bundling-image/paket-bakar-madu.webp"
+                  alt="Paket Bakar Madu"
+                  class="detail-modal-img img-fluid w-100"
+                />
+              </div>
+              <div class="col-12 col-lg-7">
+                <h2 class="h3 fw-bold pe-5" id="item-detail-modal2-title">
+                  Paket Bakar Madu
+                </h2>
+                <p>
+                  Paket Bakar Madu menghadirkan sajian laut dengan perpaduan rasa
+                  manis gurih serta aroma bakaran menggoda. Nikmati bersama nasi
+                  hangat untuk santapan yang lebih memuaskan. Cocok disajikan
+                  saat berkumpul dengan keluarga atau teman, maupun untuk
+                  merayakan momen spesial. Pilihan bundling ini praktis bagi
+                  pencinta hidangan bakar yang lezat.
+                </p>
+                <div class="bundling-stars">
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <span class="star-part star-8">
+                    <i data-feather="star" class="starempty"></i>
+                    <i data-feather="star" class="starpartial"></i>
+                  </span>
+                </div>
+                <div class="bundling-price mb-3">
+                  <span class="current-price">Rp 76.000,-</span>
+                  <span class="originalPrice">Rp 85.000,-</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary d-inline-flex align-items-center gap-2"
+                  @click="$store.cart.add(items.find(i => i.id === 2)); bootstrap.Modal.getOrCreateInstance($el.closest('.modal')).hide()"
+                >
+                  <i data-feather="shopping-cart"></i>
+                  <span>add to cart</span>
+                </button>
+              </div>
             </div>
-            <div class="bundling-price">
-              Rp 76.000,- <span>Rp 85.000,-</span>
-            </div>
-            <a href="#"
-              ><i data-feather="shopping-cart"></i> <span>add to cart</span></a
-            >
           </div>
         </div>
       </div>
     </div>
-    <div class="modal" id="item-detail-modal3">
-      <div class="modal-container">
-        <a href="#" class="close-icon"><i data-feather="x"></i></a>
-        <div class="modal-content">
-          <img
-            src="img/bundling-image/paket-pepes-nusantara.webp"
-            alt="Paket Pepes Nusantara"
-          />
-          <div class="bundling-content">
-            <h3>Paket Pepes Nusantara</h3>
-            <p>
-              Paket Pepes Nusantara mengangkat cita rasa rempah khas masakan
-              tradisional Indonesia. Pepes beraroma harum ini menghadirkan
-              suasana rumahan yang hangat di meja makan. Nikmati bersama nasi
-              hangat saat makan siang atau malam. Paket bundling ini cocok untuk
-              berbagi hidangan bersama keluarga dan sahabat dalam suasana santai
-              dan akrab.
-            </p>
-            <div class="bundling-stars">
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <span class="star-part star-5">
-                <i data-feather="star" class="starempty"></i>
-                <i data-feather="star" class="starpartial"></i>
-              </span>
+    <div
+      class="modal fade detail-modal"
+      id="item-detail-modal3"
+      tabindex="-1"
+      aria-labelledby="item-detail-modal3-title"
+      aria-hidden="true"
+      x-data="menuBundling"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content position-relative">
+          <button
+            type="button"
+            class="detail-modal-close position-absolute top-0 end-0 m-3"
+            data-bs-dismiss="modal"
+            aria-label="Tutup"
+          >
+            <i data-feather="x"></i>
+          </button>
+          <div class="modal-body p-4">
+            <div class="row g-4 align-items-center">
+              <div class="col-12 col-lg-5">
+                <img
+                  src="img/bundling-image/paket-pepes-nusantara.webp"
+                  alt="Paket Pepes Nusantara"
+                  class="detail-modal-img img-fluid w-100"
+                />
+              </div>
+              <div class="col-12 col-lg-7">
+                <h2 class="h3 fw-bold pe-5" id="item-detail-modal3-title">
+                  Paket Pepes Nusantara
+                </h2>
+                <p>
+                  Paket Pepes Nusantara mengangkat cita rasa rempah khas masakan
+                  tradisional Indonesia. Pepes beraroma harum ini menghadirkan
+                  suasana rumahan yang hangat di meja makan. Nikmati bersama nasi
+                  hangat saat makan siang atau malam. Paket bundling ini cocok
+                  untuk berbagi hidangan bersama keluarga dan sahabat dalam
+                  suasana santai dan akrab.
+                </p>
+                <div class="bundling-stars">
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <span class="star-part star-5">
+                    <i data-feather="star" class="starempty"></i>
+                    <i data-feather="star" class="starpartial"></i>
+                  </span>
+                </div>
+                <div class="bundling-price mb-3">
+                  <span class="current-price">Rp 69.000,-</span>
+                  <span class="originalPrice">Rp 77.000,-</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary d-inline-flex align-items-center gap-2"
+                  @click="$store.cart.add(items.find(i => i.id === 3)); bootstrap.Modal.getOrCreateInstance($el.closest('.modal')).hide()"
+                >
+                  <i data-feather="shopping-cart"></i>
+                  <span>add to cart</span>
+                </button>
+              </div>
             </div>
-            <div class="bundling-price">
-              Rp 69.000,- <span>Rp 77.000,-</span>
-            </div>
-            <a href="#"
-              ><i data-feather="shopping-cart"></i> <span>add to cart</span></a
-            >
           </div>
         </div>
       </div>
     </div>
-    <div class="modal" id="item-detail-modal4">
-      <div class="modal-container">
-        <a href="#" class="close-icon"><i data-feather="x"></i></a>
-        <div class="modal-content">
-          <img
-            src="img/bundling-image/paket-sop-ikan-hangat.webp"
-            alt="Paket Sop Ikan Hangat"
-          />
-          <div class="bundling-content">
-            <h3>Paket Sop Ikan Hangat</h3>
-            <p>
-              Paket Sop Ikan Hangat menawarkan sajian berkuah dengan aroma
-              lembut dan rasa gurih menyegarkan. Nikmati ikan dan kuahnya selagi
-              hangat untuk santapan yang nyaman, terutama saat berkumpul bersama
-              keluarga. Praktis untuk makan siang atau malam, paket ini
-              melengkapi meja makan dengan hidangan sederhana yang terasa akrab
-              dan menenangkan.
-            </p>
-            <div class="bundling-stars">
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <span class="star-part star-6">
-                <i data-feather="star" class="starempty"></i>
-                <i data-feather="star" class="starpartial"></i>
-              </span>
+    <div
+      class="modal fade detail-modal"
+      id="item-detail-modal4"
+      tabindex="-1"
+      aria-labelledby="item-detail-modal4-title"
+      aria-hidden="true"
+      x-data="menuBundling"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content position-relative">
+          <button
+            type="button"
+            class="detail-modal-close position-absolute top-0 end-0 m-3"
+            data-bs-dismiss="modal"
+            aria-label="Tutup"
+          >
+            <i data-feather="x"></i>
+          </button>
+          <div class="modal-body p-4">
+            <div class="row g-4 align-items-center">
+              <div class="col-12 col-lg-5">
+                <img
+                  src="img/bundling-image/paket-sop-ikan-hangat.webp"
+                  alt="Paket Sop Ikan Hangat"
+                  class="detail-modal-img img-fluid w-100"
+                />
+              </div>
+              <div class="col-12 col-lg-7">
+                <h2 class="h3 fw-bold pe-5" id="item-detail-modal4-title">
+                  Paket Sop Ikan Hangat
+                </h2>
+                <p>
+                  Paket Sop Ikan Hangat menawarkan sajian berkuah dengan aroma
+                  lembut dan rasa gurih menyegarkan. Nikmati ikan dan kuahnya
+                  selagi hangat untuk santapan yang nyaman, terutama saat
+                  berkumpul bersama keluarga. Praktis untuk makan siang atau
+                  malam, paket ini melengkapi meja makan dengan hidangan
+                  sederhana yang terasa akrab dan menenangkan.
+                </p>
+                <div class="bundling-stars">
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <span class="star-part star-6">
+                    <i data-feather="star" class="starempty"></i>
+                    <i data-feather="star" class="starpartial"></i>
+                  </span>
+                </div>
+                <div class="bundling-price mb-3">
+                  <span class="current-price">Rp 66.000,-</span>
+                  <span class="originalPrice">Rp 73.000,-</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary d-inline-flex align-items-center gap-2"
+                  @click="$store.cart.add(items.find(i => i.id === 4)); bootstrap.Modal.getOrCreateInstance($el.closest('.modal')).hide()"
+                >
+                  <i data-feather="shopping-cart"></i>
+                  <span>add to cart</span>
+                </button>
+              </div>
             </div>
-            <div class="bundling-price">
-              Rp 66.000,- <span>Rp 73.000,-</span>
-            </div>
-            <a href="#"
-              ><i data-feather="shopping-cart"></i> <span>add to cart</span></a
-            >
           </div>
         </div>
       </div>
     </div>
-    <div class="modal" id="item-detail-modal5">
-      <div class="modal-container">
-        <a href="#" class="close-icon"><i data-feather="x"></i></a>
-        <div class="modal-content">
-          <img
-            src="img/bundling-image/paket-goreng-sharing.webp"
-            alt="Paket Goreng Sharing"
-          />
-          <div class="bundling-content">
-            <h3>Paket Goreng Sharing</h3>
-            <p>
-              Paket Goreng Sharing menghadirkan sajian laut goreng dengan
-              tekstur renyah dan rasa gurih yang menggugah selera. Porsinya
-              cocok untuk berbagi, sehingga semua dapat mencicipi hidangan
-              sambil bertukar cerita. Pas untuk makan bersama keluarga atau
-              teman, terutama saat akhir pekan. Nikmati selagi hangat agar
-              kerenyahannya tetap terasa.
-            </p>
-            <div class="bundling-stars">
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <span class="star-part star-4">
-                <i data-feather="star" class="starempty"></i>
-                <i data-feather="star" class="starpartial"></i>
-              </span>
+    <div
+      class="modal fade detail-modal"
+      id="item-detail-modal5"
+      tabindex="-1"
+      aria-labelledby="item-detail-modal5-title"
+      aria-hidden="true"
+      x-data="menuBundling"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content position-relative">
+          <button
+            type="button"
+            class="detail-modal-close position-absolute top-0 end-0 m-3"
+            data-bs-dismiss="modal"
+            aria-label="Tutup"
+          >
+            <i data-feather="x"></i>
+          </button>
+          <div class="modal-body p-4">
+            <div class="row g-4 align-items-center">
+              <div class="col-12 col-lg-5">
+                <img
+                  src="img/bundling-image/paket-goreng-sharing.webp"
+                  alt="Paket Goreng Sharing"
+                  class="detail-modal-img img-fluid w-100"
+                />
+              </div>
+              <div class="col-12 col-lg-7">
+                <h2 class="h3 fw-bold pe-5" id="item-detail-modal5-title">
+                  Paket Goreng Sharing
+                </h2>
+                <p>
+                  Paket Goreng Sharing menghadirkan sajian laut goreng dengan
+                  tekstur renyah dan rasa gurih yang menggugah selera. Porsinya
+                  cocok untuk berbagi, sehingga semua dapat mencicipi hidangan
+                  sambil bertukar cerita. Pas untuk makan bersama keluarga atau
+                  teman, terutama saat akhir pekan. Nikmati selagi hangat agar
+                  kerenyahannya tetap terasa.
+                </p>
+                <div class="bundling-stars">
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <span class="star-part star-4">
+                    <i data-feather="star" class="starempty"></i>
+                    <i data-feather="star" class="starpartial"></i>
+                  </span>
+                </div>
+                <div class="bundling-price mb-3">
+                  <span class="current-price">Rp 128.000,-</span>
+                  <span class="originalPrice">Rp 142.000,-</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary d-inline-flex align-items-center gap-2"
+                  @click="$store.cart.add(items.find(i => i.id === 5)); bootstrap.Modal.getOrCreateInstance($el.closest('.modal')).hide()"
+                >
+                  <i data-feather="shopping-cart"></i>
+                  <span>add to cart</span>
+                </button>
+              </div>
             </div>
-            <div class="bundling-price">
-              Rp 128.000,- <span>Rp 142.000,-</span>
-            </div>
-            <a href="#"
-              ><i data-feather="shopping-cart"></i> <span>add to cart</span></a
-            >
           </div>
         </div>
       </div>
     </div>
-    <div class="modal" id="item-detail-modal6">
-      <div class="modal-container">
-        <a href="#" class="close-icon"><i data-feather="x"></i></a>
-        <div class="modal-content">
-          <img
-            src="img/bundling-image/paket-premium-kepiting.webp"
-            alt="Paket Premium Kepiting"
-          />
-          <div class="bundling-content">
-            <h3>Paket Premium Kepiting</h3>
-            <p>
-              Paket Premium Kepiting menjadikan kepiting sebagai sajian utama
-              untuk pengalaman bersantap istimewa. Cocok bagi pencinta hidangan
-              laut yang ingin merayakan momen spesial bersama keluarga,
-              pasangan, atau sahabat. Sajikan di tengah meja agar semua dapat
-              berbagi. Paket ini pas untuk jamuan akhir pekan atau perayaan
-              kecil, serta nikmat disantap bersama hidangan pendamping favorit.
-            </p>
-            <div class="bundling-stars">
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <i data-feather="star" class="starfull"></i>
-              <span class="star-part star-7">
-                <i data-feather="star" class="starempty"></i>
-                <i data-feather="star" class="starpartial"></i>
-              </span>
+    <div
+      class="modal fade detail-modal"
+      id="item-detail-modal6"
+      tabindex="-1"
+      aria-labelledby="item-detail-modal6-title"
+      aria-hidden="true"
+      x-data="menuBundling"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content position-relative">
+          <button
+            type="button"
+            class="detail-modal-close position-absolute top-0 end-0 m-3"
+            data-bs-dismiss="modal"
+            aria-label="Tutup"
+          >
+            <i data-feather="x"></i>
+          </button>
+          <div class="modal-body p-4">
+            <div class="row g-4 align-items-center">
+              <div class="col-12 col-lg-5">
+                <img
+                  src="img/bundling-image/paket-premium-kepiting.webp"
+                  alt="Paket Premium Kepiting"
+                  class="detail-modal-img img-fluid w-100"
+                />
+              </div>
+              <div class="col-12 col-lg-7">
+                <h2 class="h3 fw-bold pe-5" id="item-detail-modal6-title">
+                  Paket Premium Kepiting
+                </h2>
+                <p>
+                  Paket Premium Kepiting menjadikan kepiting sebagai sajian utama
+                  untuk pengalaman bersantap istimewa. Cocok bagi pencinta
+                  hidangan laut yang ingin merayakan momen spesial bersama
+                  keluarga, pasangan, atau sahabat. Sajikan di tengah meja agar
+                  semua dapat berbagi. Paket ini pas untuk jamuan akhir pekan atau
+                  perayaan kecil, serta nikmat disantap bersama hidangan
+                  pendamping favorit.
+                </p>
+                <div class="bundling-stars">
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <i data-feather="star" class="starfull"></i>
+                  <span class="star-part star-7">
+                    <i data-feather="star" class="starempty"></i>
+                    <i data-feather="star" class="starpartial"></i>
+                  </span>
+                </div>
+                <div class="bundling-price mb-3">
+                  <span class="current-price">Rp 166.000,-</span>
+                  <span class="originalPrice">Rp 184.000,-</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary d-inline-flex align-items-center gap-2"
+                  @click="$store.cart.add(items.find(i => i.id === 6)); bootstrap.Modal.getOrCreateInstance($el.closest('.modal')).hide()"
+                >
+                  <i data-feather="shopping-cart"></i>
+                  <span>add to cart</span>
+                </button>
+              </div>
             </div>
-            <div class="bundling-price">
-              Rp 166.000,- <span>Rp 184.000,-</span>
-            </div>
-            <a href="#"
-              ><i data-feather="shopping-cart"></i> <span>add to cart</span></a
-            >
           </div>
         </div>
       </div>
@@ -725,6 +1000,12 @@
     <script>
       feather.replace();
     </script>
+    <!-- Bootstrap JS bundle (sudah termasuk Popper) -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+      crossorigin="anonymous"
+    ></script>
     <!-- My JavaScript -->
     <script src="js/script.js"></script>
   </body>
