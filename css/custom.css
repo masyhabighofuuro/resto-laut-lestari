@@ -28,28 +28,45 @@
   --bs-btn-border-color: var(--primary-color);
   --bs-btn-hover-color: var(--white-color);
   --bs-btn-hover-bg: color-mix(in srgb, var(--primary-color) 85%, black);
-  --bs-btn-hover-border-color: color-mix(in srgb, var(--primary-color) 85%, black);
+  --bs-btn-hover-border-color: color-mix(
+    in srgb,
+    var(--primary-color) 85%,
+    black
+  );
   --bs-btn-focus-shadow-rgb: var(--primary-rgb);
   --bs-btn-active-color: var(--white-color);
   --bs-btn-active-bg: color-mix(in srgb, var(--primary-color) 72%, black);
-  --bs-btn-active-border-color: color-mix(in srgb, var(--primary-color) 72%, black);
+  --bs-btn-active-border-color: color-mix(
+    in srgb,
+    var(--primary-color) 72%,
+    black
+  );
   --bs-btn-disabled-color: var(--white-color);
   --bs-btn-disabled-bg: var(--primary-color);
   --bs-btn-disabled-border-color: var(--primary-color);
 }
 
 /* Offset anchor agar tidak tertutup navbar fixed */
-section[id] { scroll-margin-top: 4.5rem; }
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
 
 /* Scrollbar tipis bertema untuk halaman dan isi keranjang */
 html,
 #cartOffcanvas .offcanvas-body {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--primary-color) 60%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--primary-color) 60%, transparent)
+    transparent;
 }
-html { scrollbar-gutter: stable; }
-#cartOffcanvas .offcanvas-body::-webkit-scrollbar { width: 0.8rem; }
-#cartOffcanvas .offcanvas-body::-webkit-scrollbar-track { background: transparent; }
+html {
+  scrollbar-gutter: stable;
+}
+#cartOffcanvas .offcanvas-body::-webkit-scrollbar {
+  width: 0.8rem;
+}
+#cartOffcanvas .offcanvas-body::-webkit-scrollbar-track {
+  background: transparent;
+}
 #cartOffcanvas .offcanvas-body::-webkit-scrollbar-thumb {
   background-color: var(--primary-color);
   border: 2px solid transparent;
@@ -65,7 +82,9 @@ html { scrollbar-gutter: stable; }
 .navbar-resto :focus-visible,
 .detail-modal :focus-visible,
 #cartOffcanvas :focus-visible,
-.footer :focus-visible { outline-color: var(--bg-color); }
+.footer :focus-visible {
+  outline-color: var(--bg-color);
+}
 .navbar-resto .btn:focus-visible,
 .detail-modal .btn:focus-visible,
 #cartOffcanvas .btn:focus-visible {
@@ -85,17 +104,37 @@ html { scrollbar-gutter: stable; }
 
 /* ---------- 3. Navbar & pencarian ---------- */
 .navbar-resto {
-  background-color: color-mix(in srgb, var(--opposite-bg-color) 82%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--opposite-bg-color) 82%,
+    transparent
+  );
   border-bottom: 2px solid var(--primary-color);
   padding: 1rem 4%;
 }
-.navbar-resto .navbar-brand { font-size: 1.75rem; font-weight: 700; font-style: italic; color: var(--white-color); }
+.navbar-resto .navbar-brand {
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--white-color);
+}
 .navbar-resto .navbar-brand:hover,
-.navbar-resto .navbar-brand:focus { color: var(--white-color); }
-.navbar-resto .navbar-brand span { color: var(--primary-color); }
-.navbar-resto .nav-link { color: var(--white-color); font-size: 1.05rem; margin: 0 0.5rem; }
+.navbar-resto .navbar-brand:focus {
+  color: var(--white-color);
+}
+.navbar-resto .navbar-brand span {
+  color: var(--primary-color);
+}
+.navbar-resto .nav-link {
+  color: var(--white-color);
+  font-size: 1.05rem;
+  margin: 0 0.5rem;
+}
 .navbar-resto .nav-link:hover,
-.navbar-resto .nav-link:focus { color: var(--primary-color); transition: color 0.2s; }
+.navbar-resto .nav-link:focus {
+  color: var(--primary-color);
+  transition: color 0.2s;
+}
 .navbar-resto .navbar-extra a {
   display: inline-flex;
   align-items: center;
@@ -104,15 +143,30 @@ html { scrollbar-gutter: stable; }
   text-decoration: none;
 }
 .navbar-resto .navbar-extra a:hover,
-.navbar-resto .navbar-extra a:focus-visible { color: var(--primary-color); }
-.navbar-resto .navbar-toggler { border-color: rgba(255, 255, 255, 0.4); margin-left: 0.5rem; }
-.navbar-resto .navbar-toggler:focus { box-shadow: 0 0 0 0.15rem rgba(var(--primary-rgb), 0.5); }
+.navbar-resto .navbar-extra a:focus-visible {
+  color: var(--primary-color);
+}
+.navbar-resto .navbar-toggler {
+  border-color: rgba(255, 255, 255, 0.4);
+  margin-left: 0.5rem;
+}
+.navbar-resto .navbar-toggler:focus {
+  box-shadow: 0 0 0 0.15rem rgba(var(--primary-rgb), 0.5);
+}
 /* Desktop 992-1199px: sebar merata; >=1200px: kelompok rapat di tengah */
 @media (min-width: 992px) {
-  .navbar-resto #mainNav .navbar-nav { width: 100%; justify-content: space-around; }
+  .navbar-resto #mainNav .navbar-nav {
+    width: 100%;
+    justify-content: space-around;
+  }
 }
 @media (min-width: 1200px) {
-  .navbar-resto #mainNav .navbar-nav { width: fit-content; margin-inline: auto; justify-content: center; gap: 1.5rem; }
+  .navbar-resto #mainNav .navbar-nav {
+    width: fit-content;
+    margin-inline: auto;
+    justify-content: center;
+    gap: 1.5rem;
+  }
 }
 .navbar-resto .search-form {
   position: absolute;
@@ -121,25 +175,56 @@ html { scrollbar-gutter: stable; }
   width: min(50rem, 92%);
   z-index: 1;
 }
-.navbar-resto .search-form .input-group-text { background-color: var(--bg-color); color: var(--opposite-bg-color); }
-.navbar-resto .search-form .form-control { font-size: 1.05rem; }
+.navbar-resto .search-form .input-group-text {
+  background-color: var(--bg-color);
+  color: var(--opposite-bg-color);
+}
+.navbar-resto .search-form .form-control {
+  font-size: 1.05rem;
+}
 @media (max-width: 575.98px) {
-  .navbar-resto { padding: 0.55rem 3%; }
-  .navbar-resto .container-fluid { padding-inline: 0.5rem; }
-  .navbar-resto .navbar-brand { font-size: 1.25rem; }
-  .navbar-resto .nav-link { font-size: 0.95rem; margin-inline: 0.25rem; }
-  .navbar-resto .navbar-extra a { margin-inline: 0.3rem; }
-  .navbar-resto .search-form { right: 3%; width: 94%; }
+  .navbar-resto {
+    padding: 0.55rem 3%;
+  }
+  .navbar-resto .container-fluid {
+    padding-inline: 0.5rem;
+  }
+  .navbar-resto .navbar-brand {
+    font-size: 1.25rem;
+  }
+  .navbar-resto .nav-link {
+    font-size: 0.95rem;
+    margin-inline: 0.25rem;
+  }
+  .navbar-resto .navbar-extra a {
+    margin-inline: 0.3rem;
+  }
+  .navbar-resto .search-form {
+    right: 3%;
+    width: 94%;
+  }
 }
 
 /* ---------- 4. Keranjang (offcanvas Bootstrap) ---------- */
-#shopping-cart-button { position: relative; }
-#shopping-cart-button .qty-badge { position: absolute; top: -0.55rem; right: -0.75rem; font-size: 0.65rem; }
+#shopping-cart-button {
+  position: relative;
+}
+#shopping-cart-button .qty-badge {
+  position: absolute;
+  top: -0.55rem;
+  right: -0.75rem;
+  font-size: 0.65rem;
+}
 #cartOffcanvas {
   --bs-offcanvas-width: min(35rem, 100vw);
-  --bs-offcanvas-bg: color-mix(in srgb, var(--opposite-bg-color) 90%, transparent);
+  --bs-offcanvas-bg: color-mix(
+    in srgb,
+    var(--opposite-bg-color) 90%,
+    transparent
+  );
   --bs-offcanvas-color: var(--bg-color);
-  border-left: 1px solid color-mix(in srgb, var(--primary-color) 60%, transparent);
+  border-left: 1px solid
+    color-mix(in srgb, var(--primary-color) 60%, transparent);
 }
 #cartOffcanvas .offcanvas-header {
   border-bottom: 1px dashed color-mix(in srgb, var(--bg-color) 50%, transparent);
@@ -159,9 +244,20 @@ html { scrollbar-gutter: stable; }
   border-radius: 15%;
   flex-shrink: 0;
 }
-#cartOffcanvas .cart-item-info { flex: 1; min-width: 0; }
-#cartOffcanvas .cart-item-name { font-size: 1rem; font-weight: 700; margin-bottom: 0.15rem; }
-#cartOffcanvas .cart-item-price { font-size: 0.85rem; opacity: 0.8; margin-bottom: 0.5rem; }
+#cartOffcanvas .cart-item-info {
+  flex: 1;
+  min-width: 0;
+}
+#cartOffcanvas .cart-item-name {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+#cartOffcanvas .cart-item-price {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin-bottom: 0.5rem;
+}
 #cartOffcanvas .cart-item-actions {
   display: flex;
   align-items: center;
@@ -176,9 +272,19 @@ html { scrollbar-gutter: stable; }
   justify-content: center;
   opacity: 1 !important;
 }
-#cartOffcanvas .cart-item-subtotal { font-weight: 600; white-space: nowrap; }
-#cartOffcanvas .cart-empty { padding: 3rem 0; opacity: 0.85; }
-#cartOffcanvas .cart-empty svg { width: 3rem; height: 3rem; margin-bottom: 0.75rem; }
+#cartOffcanvas .cart-item-subtotal {
+  font-weight: 600;
+  white-space: nowrap;
+}
+#cartOffcanvas .cart-empty {
+  padding: 3rem 0;
+  opacity: 0.85;
+}
+#cartOffcanvas .cart-empty svg {
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.75rem;
+}
 
 /* Footer keranjang: total & form pemesan */
 #cartOffcanvas .offcanvas-footer {
@@ -192,9 +298,19 @@ html { scrollbar-gutter: stable; }
   font-size: 1.1rem;
   margin-bottom: 0.75rem;
 }
-#cartOffcanvas .form-container { padding: 0; margin: 0; }
-#cartOffcanvas .form-container h5 { font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
-#cartOffcanvas .form-container label { display: block; margin-bottom: 0.6rem; }
+#cartOffcanvas .form-container {
+  padding: 0;
+  margin: 0;
+}
+#cartOffcanvas .form-container h5 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+#cartOffcanvas .form-container label {
+  display: block;
+  margin-bottom: 0.6rem;
+}
 #cartOffcanvas .form-container label span {
   display: block;
   font-size: 0.8rem;
@@ -227,7 +343,11 @@ html { scrollbar-gutter: stable; }
 #cartOffcanvas .checkout-button:hover {
   background-color: color-mix(in srgb, var(--primary-color) 85%, black);
 }
-#cartOffcanvas .checkout-button.disabled { background-color: #999; border-color: #999; opacity: 1; }
+#cartOffcanvas .checkout-button.disabled {
+  background-color: #999;
+  border-color: #999;
+  opacity: 1;
+}
 
 .contact-form .form-control:focus {
   border-color: var(--primary-color) !important;
@@ -237,37 +357,71 @@ html { scrollbar-gutter: stable; }
 /* ---------- 5. Hero & About ---------- */
 .hero {
   background: url("../img/header-bg.webp") center / cover no-repeat;
-  -webkit-mask-image: linear-gradient(var(--opposite-bg-color) 80%, transparent);
+  -webkit-mask-image: linear-gradient(
+    var(--opposite-bg-color) 80%,
+    transparent
+  );
   mask-image: linear-gradient(var(--opposite-bg-color) 80%, transparent);
 }
-.hero h1 { color: var(--opposite-bg-color); text-shadow: 2px 2px 4px var(--white-color), 0 0 5px var(--white-color); }
+.hero h1 {
+  color: var(--opposite-bg-color);
+  text-shadow:
+    3px 3px 5px var(--white-color),
+    0 0 5px var(--white-color);
+}
 .hero p {
   max-width: 40rem;
   font-size: clamp(1.05rem, 2.6vw, 1.5rem);
   line-height: 1.4;
   font-weight: 400;
   color: var(--opposite-bg-color);
-  text-shadow: 1px 1px 2px var(--white-color), 0 0 3px var(--white-color);
+  text-shadow:
+    1px 1px 2px var(--white-color),
+    0 0 3px var(--white-color);
 }
 .about-img {
   width: 92%;
   max-width: 100%;
   height: auto;
-  -webkit-mask: url(../img/menu/noun_blob_163427_@700.png) 50% 0% / 90% no-repeat;
+  -webkit-mask: url(../img/menu/noun_blob_163427_@700.png) 50% 0% / 90%
+    no-repeat;
   mask: url(../img/menu/noun_blob_163427_@700.png) 50% 0% / 90% no-repeat;
 }
-.about-copy p { font-size: 1rem; line-height: 1.6; }
-.about-copy p:last-child { margin-bottom: 0; }
-@media (min-width: 768px) { .about-copy p { font-size: 1.15rem; } }
+.about-copy p {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.about-copy p:last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 768px) {
+  .about-copy p {
+    font-size: 1.15rem;
+  }
+}
 
 /* ---------- 6. Menu & Menu Bundling ---------- */
 .menu-intro,
-.contact-intro { max-width: 40rem; }
-.menu-card-image { width: 100%; max-width: 12rem; aspect-ratio: 1 / 1; object-fit: cover; }
-.menu-bundling h2 { position: relative; z-index: 2; }
+.contact-intro {
+  max-width: 40rem;
+}
+.menu-card-image {
+  width: 100%;
+  max-width: 12rem;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+.menu-bundling h2 {
+  position: relative;
+  z-index: 2;
+}
 /* Glow putih pada kata "Bundling" agar tidak terlalu kontras dengan badge diskon */
 .menu-bundling h2 .text-primary {
-  text-shadow: 0 0 2px var(--white-color), 0 0 5px var(--white-color), 0 0 8px var(--white-color), 0 0 10px var(--white-color);
+  text-shadow:
+    0 0 2px var(--white-color),
+    0 0 5px var(--white-color),
+    0 0 8px var(--white-color),
+    0 0 10px var(--white-color);
 }
 /* Badge diskon melayang di ujung kanan judul */
 .menu-bundling .discount {
@@ -283,17 +437,35 @@ html { scrollbar-gutter: stable; }
   background-color: rgb(230, 0, 0);
   border: 2px dashed var(--white-color);
   border-radius: 0.75rem;
-  box-shadow: 0 0 0.4rem rgb(230, 0, 0), 0 0 0.4rem rgb(230, 0, 0), 0 0 0.4rem rgb(230, 0, 0), 0 0 0.4rem rgb(230, 0, 0);
+  box-shadow:
+    0 0 0.4rem rgb(230, 0, 0),
+    0 0 0.4rem rgb(230, 0, 0),
+    0 0 0.4rem rgb(230, 0, 0),
+    0 0 0.4rem rgb(230, 0, 0);
   transform: rotate(15deg);
   white-space: nowrap;
 }
 @media (min-width: 768px) {
-  .menu-bundling .discount { right: -4.5rem; padding: 0.35rem 1.1rem; font-size: 1.1rem; border-radius: 0.9rem; }
+  .menu-bundling .discount {
+    right: -4.5rem;
+    padding: 0.35rem 1.1rem;
+    font-size: 1.1rem;
+    border-radius: 0.9rem;
+  }
 }
 @media (min-width: 1200px) {
-  .menu-bundling .discount { top: -1.2rem; right: -6rem; padding: 0.5rem 1.5rem; font-size: 1.35rem; border-radius: 1rem; }
+  .menu-bundling .discount {
+    top: -1.2rem;
+    right: -6rem;
+    padding: 0.5rem 1.5rem;
+    font-size: 1.35rem;
+    border-radius: 1rem;
+  }
 }
-.bundling-card { border: 1.5px solid var(--primary-color); background-color: rgb(243, 238, 228, 0.6); }
+.bundling-card {
+  border: 1.5px solid var(--primary-color);
+  background-color: rgb(243, 238, 228, 0.6);
+}
 .bundling-icons a {
   display: flex;
   align-items: center;
@@ -307,33 +479,183 @@ html { scrollbar-gutter: stable; }
   text-decoration: none;
 }
 .bundling-icons a:hover,
-.bundling-icons a:focus-visible { background-color: var(--primary-color); color: var(--bg-color); }
-.bundling-image { padding: 1rem 0; }
-.bundling-image img { width: 100%; max-width: 20rem; aspect-ratio: 1 / 1; height: auto; object-fit: cover; }
-.bundling-stars { position: relative; font-size: 1.7rem; padding: 0.8rem; color: var(--primary-color); }
-.bundling-stars .starfull { fill: gold; width: 2rem; height: 2rem; }
-.bundling-stars .star-part { position: absolute; display: inline-block; width: 2rem; height: 2rem; top: 1.17rem; }
-.bundling-stars .star-part svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--primary-color); }
-.bundling-stars .star-part .starempty { fill: none; }
+.bundling-icons a:focus-visible {
+  background-color: var(--primary-color);
+  color: var(--bg-color);
+}
+.bundling-image {
+  padding: 1rem 0;
+}
+.bundling-image img {
+  width: 100%;
+  max-width: 20rem;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  object-fit: cover;
+}
+.bundling-stars {
+  position: relative;
+  font-size: 1.7rem;
+  padding: 0.8rem;
+  color: var(--primary-color);
+}
+.bundling-stars .starfull {
+  fill: gold;
+  width: 2rem;
+  height: 2rem;
+}
+.bundling-stars .star-part {
+  position: absolute;
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  top: 1.1rem;
+  left: 15.5rem;
+}
+.bundling-stars .star-part svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--primary-color);
+}
+.bundling-stars .star-part .starempty {
+  fill: none;
+}
 .bundling-stars .star-part .starpartial {
   fill: gold;
   /* 6.25% dan 87.5% = lebar bentuk bintang Feather (x 1.5 s/d 22.5 dari 24) */
   clip-path: inset(0 calc(100% - (6.25% + var(--r) * 87.5%)) 0 0);
 }
-.bundling-stars .star-4 { --r: 0.4; }
-.bundling-stars .star-5 { --r: 0.5; }
-.bundling-stars .star-6 { --r: 0.6; }
-.bundling-stars .star-7 { --r: 0.7; }
-.bundling-stars .star-8 { --r: 0.8; }
-.bundling-stars .star-9 { --r: 0.9; }
-.bundling-price { font-size: 1.3rem; font-weight: bold; }
-.bundling-price .originalPrice { text-decoration: line-through; font-weight: lighter; font-size: 1rem; }
+.bundling-stars .modal-star-part {
+  position: absolute;
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  top: 0.85rem;
+  left: 8rem;
+}
+.bundling-stars .modal-star-part svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--primary-color);
+}
+.bundling-stars .modal-star-part .starempty {
+  fill: none;
+}
+.bundling-stars .modal-star-part .starpartial {
+  fill: gold;
+  /* 6.25% dan 87.5% = lebar bentuk bintang Feather (x 1.5 s/d 22.5 dari 24) */
+  clip-path: inset(0 calc(100% - (6.25% + var(--r) * 87.5%)) 0 0);
+}
+.bundling-stars .star-4 {
+  --r: 0.4;
+}
+.bundling-stars .star-5 {
+  --r: 0.5;
+}
+.bundling-stars .star-6 {
+  --r: 0.6;
+}
+.bundling-stars .star-7 {
+  --r: 0.7;
+}
+.bundling-stars .star-8 {
+  --r: 0.8;
+}
+.bundling-stars .star-9 {
+  --r: 0.9;
+}
+.bundling-price {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+.bundling-price .originalPrice {
+  text-decoration: line-through;
+  font-weight: lighter;
+  font-size: 1rem;
+}
+
+/* Card menu memakai dasar card bundling dengan ukuran lebih ringkas */
+.menu-item-card {
+  padding: 0.75rem;
+}
+.menu-item-card .bundling-icons {
+  gap: 0.25rem;
+}
+.menu-item-card .bundling-icons a {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+}
+.menu-item-card .bundling-icons a svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.menu-item-card .bundling-image {
+  padding: 0.45rem 0;
+}
+.menu-item-card .bundling-image img {
+  max-width: 100%;
+}
+.menu-item-card .bundling-content h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5em;
+  margin-bottom: 0.2rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+.menu-item-card .bundling-price {
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  .menu-item-card,
+  #menu-bundling .bundling-card {
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .menu-item-card:hover {
+    position: relative;
+    z-index: 1;
+    transform: translateY(-0.375rem);
+    box-shadow: 0 0.55rem 1.1rem rgba(var(--primary-rgb), 0.16);
+  }
+  #menu-bundling .bundling-card:hover {
+    position: relative;
+    z-index: 1;
+    transform: translateY(-0.5625rem);
+    box-shadow: 0 0.8rem 1.5rem rgba(var(--primary-rgb), 0.18);
+  }
+}
+
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .menu-item-card:hover,
+  #menu-bundling .bundling-card:hover {
+    transform: none;
+  }
+}
 
 /* ---------- 7. Modal detail ---------- */
-.modal-backdrop { --bs-backdrop-bg: var(--bg-color); --bs-backdrop-opacity: 0.8; }
-.detail-modal .modal-dialog { max-width: min(92vw, 70rem); }
+.modal-backdrop {
+  --bs-backdrop-bg: var(--bg-color);
+  --bs-backdrop-opacity: 0.8;
+}
+.detail-modal .modal-dialog {
+  max-width: min(92vw, 70rem);
+}
 .detail-modal .modal-content {
-  background-color: color-mix(in srgb, var(--opposite-bg-color) 88%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--opposite-bg-color) 88%,
+    transparent
+  );
   color: var(--bg-color);
   border: 1px solid var(--bg-color);
   border-radius: 0.5rem;
@@ -349,10 +671,15 @@ html { scrollbar-gutter: stable; }
   background-color: transparent;
   border: 0;
   border-radius: 50%;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
 .detail-modal .detail-modal-close:hover,
-.detail-modal .detail-modal-close:focus-visible { color: var(--primary-color); background-color: var(--bg-color); }
+.detail-modal .detail-modal-close:focus-visible {
+  color: var(--primary-color);
+  background-color: var(--bg-color);
+}
 .detail-modal-img {
   display: block;
   width: 100%;
@@ -362,20 +689,56 @@ html { scrollbar-gutter: stable; }
   border-radius: 0.5rem;
   margin-inline: auto;
 }
-.detail-modal .modal-body p { font-size: 1rem; line-height: 1.7; text-align: justify; }
-.detail-modal .bundling-stars { color: gold; padding: 0.5rem 0; }
-.detail-modal .bundling-stars .star-part svg { stroke: gold; }
+.detail-modal .modal-body p {
+  font-size: 1rem;
+  line-height: 1.7;
+  text-align: justify;
+}
+.detail-modal .bundling-stars {
+  color: gold;
+  padding: 0.5rem 0;
+}
+.detail-modal .bundling-stars .star-part svg {
+  stroke: gold;
+}
+.detail-modal .bundling-stars .modal-star-part svg {
+  stroke: gold;
+}
 @media (max-width: 575.98px) {
-  .detail-modal-img { max-height: 15rem; }
-  .detail-modal .modal-body p { font-size: 0.95rem; text-align: left; }
+  .detail-modal-img {
+    max-height: 15rem;
+  }
+  .detail-modal .modal-body p {
+    font-size: 0.95rem;
+    text-align: left;
+  }
 }
 
 /* ---------- 8. Contact & Footer ---------- */
-.contact-panel { background-color: rgb(234, 228, 216); }
-.contact-map { position: relative; min-height: 24rem; }
-.contact-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-@media (max-width: 767.98px) { .contact-map { min-height: 20rem; } }
-@media (max-width: 575.98px) { .contact-map { min-height: 18rem; } }
+.contact-panel {
+  background-color: rgb(234, 228, 216);
+}
+.contact-map {
+  position: relative;
+  min-height: 24rem;
+}
+.contact-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+@media (max-width: 767.98px) {
+  .contact-map {
+    min-height: 20rem;
+  }
+}
+@media (max-width: 575.98px) {
+  .contact-map {
+    min-height: 18rem;
+  }
+}
 .footer .socials a {
   display: inline-flex;
   align-items: center;
@@ -383,12 +746,24 @@ html { scrollbar-gutter: stable; }
   text-decoration: none;
   transition: transform 0.2s ease;
 }
-.footer .socials img { width: 1.7rem; height: auto; }
-.footer .socials a:hover { transform: scale(1.1); }
+.footer .socials img {
+  width: 1.7rem;
+  height: auto;
+}
+.footer .socials a:hover {
+  transform: scale(1.1);
+}
 .footer .links a,
-.footer .credit a { color: var(--white-color); text-decoration: none; transition: color 0.2s ease; }
+.footer .credit a {
+  color: var(--white-color);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
 .footer .links a:hover,
-.footer .credit a:hover { color: rgb(202, 194, 178); text-decoration: underline; }
+.footer .credit a:hover {
+  color: rgb(202, 194, 178);
+  text-decoration: underline;
+}
 
 /* ---------- 9. Highlighter pencarian ---------- */
 mark.search-highlight,
