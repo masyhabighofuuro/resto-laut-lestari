@@ -5,6 +5,8 @@ require("dotenv").config();
 const express = require("express");
 const midtransClient = require("midtrans-client");
 
+const { catalog, catalogById } = require("./src/catalog.js");
+
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -12,7 +14,9 @@ const serverKey = process.env.MIDTRANS_SERVER_KEY;
 const clientKey = process.env.MIDTRANS_CLIENT_KEY;
 
 if (!serverKey || !clientKey) {
-  console.error("MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY wajib diisi di .env");
+  console.error(
+    "MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY wajib diisi di .env",
+  );
   process.exit(1);
 }
 
@@ -39,25 +43,34 @@ app.get("/index.html", sendIndex);
 app.post("/api/place-order", async (req, res) => {
   try {
     const rawItems = req.body.items;
-    const items = typeof rawItems === "string" ? JSON.parse(rawItems) : rawItems;
+    const items =
+      typeof rawItems === "string" ? JSON.parse(rawItems) : rawItems;
 
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: "Data item tidak valid." });
     }
 
-    const item_details = items.map((item) => ({
-      id: String(item.id),
-      price: Number(item.price),
-      quantity: Number(item.qty),
-      name: String(item.name),
-    }));
+    const item_details = items.map(({ id, qty }) => {
+      const product = catalogById.get(Number(id));
+      if (!product) {
+        const err = new Error("Item tidak dikenal.");
+        err.status = 400;
+        throw err;
+      }
+      return {
+        id: String(product.id),
+        name: product.name,
+        price: product.price,
+        quantity: Number(qty),
+      };
+    });
 
     const invalidItem = item_details.some(
       (item) =>
         !Number.isFinite(item.price) ||
         item.price < 0 ||
         !Number.isFinite(item.quantity) ||
-        item.quantity < 1
+        item.quantity < 1,
     );
 
     if (invalidItem) {
@@ -66,7 +79,7 @@ app.post("/api/place-order", async (req, res) => {
 
     const gross_amount = item_details.reduce(
       (total, item) => total + item.price * item.quantity,
-      0
+      0,
     );
 
     const customer_details = {};
@@ -96,7 +109,7 @@ app.post("/api/place-order", async (req, res) => {
     res.json({ token: transaction.token });
   } catch (error) {
     console.error(error.message);
-    res.status(500).json({
+    res.status(error.status || 500).json({
       error: error.message || "Gagal membuat token pembayaran.",
     });
   }
