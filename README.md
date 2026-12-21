@@ -11,15 +11,18 @@ Website restoran seafood dengan katalog menu, paket bundling, keranjang belanja,
 
 ## Teknologi
 
-- **Frontend:** HTML5, CSS3, JavaScript (vanilla), Feather Icons, Google Fonts, Midtrans Snap.js.
-- **Backend:** Node.js, Express, dotenv, midtrans-client.
+- **Frontend:** HTML5, CSS3, Bootstrap 5.3 (CDN: Modal, Offcanvas, Collapse), JavaScript (vanilla, tanpa framework), Feather Icons, Google Fonts, Midtrans Snap.js.
+- **Backend:** Node.js, Express 4, dotenv, midtrans-client.
+- **Validasi pesanan:** modul `lib/order-items.js` (CommonJS), dipakai di server.
+- **Katalog:** modul UMD `lib/catalog.js` — satu sumber data untuk server (CommonJS) dan browser (`window.RestoCatalog`).
 - **Pengembangan:** nodemon.
 
 ## Fitur
 
 - Landing page: Home, Tentang Kami, Menu, Menu Bundling, dan Kontak.
-- Katalog menu makanan, karbohidrat dan sambal, serta minuman dari satu sumber data (`src/catalog.js`).
+- Katalog menu makanan, karbohidrat dan sambal, serta minuman dari satu sumber data (`lib/catalog.js`) yang dirender dinamis ke halaman.
 - Modal detail menu dan menu bundling dinamis dengan Bootstrap Modal dan JavaScript.
+- Validasi pesanan di `lib/order-items.js`: ID item, jumlah (maksimal 99 per item), dan jumlah baris (maksimal 50) diperiksa di server.
 - Keranjang: tambah, kurangi, hapus item, total harga, dan badge jumlah item.
 - Pencarian, navigasi hamburger, dan panel keranjang.
 - Form checkout (nama, email, telepon) dengan validasi di server.
@@ -48,14 +51,19 @@ Website restoran seafood dengan katalog menu, paket bundling, keranjang belanja,
 
 ```text
 resto-laut-lestari/
-├── index.html
-├── css/style.css
-├── js/script.js
-├── src/app.js
-├── src/catalog.js
+├── index.html            # Struktur halaman dan template Bootstrap
+├── css/
+│   └── custom.css        # Gaya kustom di atas Bootstrap
+├── src/
+│   ├── app.js            # Render katalog, keranjang, modal, checkout
+│   └── script.js         # Interaksi UI (search, navbar, offcanvas)
+├── lib/
+│   ├── catalog.js        # Data katalog (UMD: server & browser)
+│   └── order-items.js    # Validasi dan perhitungan item pesanan
 ├── img/
 ├── docs/screenshots/
-├── server.js
+├── tests/
+├── server.js             # Server Express dan endpoint Midtrans
 ├── package.json
 ├── package-lock.json
 ├── .env.example
@@ -64,6 +72,15 @@ resto-laut-lestari/
 ├── .htaccess
 └── README.md
 ```
+
+Catatan perubahan struktur:
+
+- `js/script.js` dipindah ke `src/script.js`.
+- `src/catalog.js` dipindah ke `lib/catalog.js`. File ini memakai pola UMD agar bisa dipakai server (`require`) dan browser (`<script src="lib/catalog.js">`, dengan mount `app.use("/lib", express.static(...))` di `server.js`).
+- Logika validasi pesanan dipisah ke `lib/order-items.js`.
+- Modal, offcanvas keranjang, dan collapse navigasi memakai komponen Bootstrap 5, bukan implementasi manual.
+
+> **Catatan:** `index.html` masih memuat `src/catalog.js` dan `server.js` belum me-mount folder `/lib`. Perbarui keduanya agar browser bisa memuat katalog dari `lib/catalog.js`.
 
 ## Konfigurasi Midtrans
 
@@ -131,7 +148,8 @@ npm run dev
 - Server Key hanya untuk sisi server dan tidak boleh masuk HTML, JavaScript frontend, atau commit.
 - Client Key bersifat publik dan memang diperlukan Snap.js.
 - `.env` diabaikan Git dan diblokir aksesnya melalui `.htaccess`.
-- `gross_amount` dihitung ulang di server; data hanya dikirim jika terisi.
+- `gross_amount` dihitung ulang di server dari katalog (`lib/catalog.js`), bukan dari harga yang dikirim browser.
+- Item pesanan divalidasi di server melalui `lib/order-items.js`; data hanya dikirim jika terisi.
 
 ## Troubleshooting
 
