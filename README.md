@@ -11,15 +11,15 @@ Website restoran seafood dengan katalog menu, paket bundling, keranjang belanja,
 
 ## Teknologi
 
-- **Frontend:** HTML5, CSS3, JavaScript, Alpine.js, Feather Icons, Google Fonts, Midtrans Snap.js.
+- **Frontend:** HTML5, CSS3, JavaScript (vanilla), Feather Icons, Google Fonts, Midtrans Snap.js.
 - **Backend:** Node.js, Express, dotenv, midtrans-client.
 - **Pengembangan:** nodemon.
 
 ## Fitur
 
 - Landing page: Home, Tentang Kami, Menu, Menu Bundling, dan Kontak.
-- Katalog menu makanan, karbohidrat dan sambal, serta minuman.
-- Modal detail menu dan menu bundling dinamis berbasis Alpine.js.
+- Katalog menu makanan, karbohidrat dan sambal, serta minuman dari satu sumber data (`src/catalog.js`).
+- Modal detail menu dan menu bundling dinamis dengan Bootstrap Modal dan JavaScript.
 - Keranjang: tambah, kurangi, hapus item, total harga, dan badge jumlah item.
 - Pencarian, navigasi hamburger, dan panel keranjang.
 - Form checkout (nama, email, telepon) dengan validasi di server.
@@ -52,6 +52,7 @@ resto-laut-lestari/
 ├── css/style.css
 ├── js/script.js
 ├── src/app.js
+├── src/catalog.js
 ├── img/
 ├── docs/screenshots/
 ├── server.js

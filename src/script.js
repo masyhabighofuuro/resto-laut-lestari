@@ -44,7 +44,6 @@ document.addEventListener("click", (e) => {
 // Menandai semua teks yang cocok di halaman (bukan hanya menu).
 // =====================================================
 const HIGHLIGHT_CLASS = "search-highlight";
-const ALPINE_TEXT_SELECTOR = "[x-text]";
 const SKIP_SELECTOR =
   "script, style, noscript, textarea, input, select, option, svg, #searchForm, .visually-hidden";
 
@@ -73,16 +72,7 @@ const highlightText = (query) => {
   const regex = new RegExp(escapeRegExp(term), "gi");
   const hits = [];
 
-  // 1. Elemen x-text (dikelola Alpine): cukup beri class, jangan ubah text node
-  //    supaya reaktivitas Alpine (keranjang, harga) tidak rusak.
-  document.querySelectorAll(ALPINE_TEXT_SELECTOR).forEach((el) => {
-    regex.lastIndex = 0;
-    if (!regex.test(el.textContent)) return;
-    el.classList.add(HIGHLIGHT_CLASS);
-    hits.push(el);
-  });
-
-  // 2. Text node lain di seluruh body: bungkus bagian yang cocok dengan <mark>
+  // Bungkus bagian text node yang cocok dengan <mark>
   const walker = document.createTreeWalker(
     document.body,
     NodeFilter.SHOW_TEXT,
@@ -90,11 +80,7 @@ const highlightText = (query) => {
       acceptNode(node) {
         if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         const parent = node.parentElement;
-        if (
-          !parent ||
-          parent.closest(SKIP_SELECTOR) ||
-          parent.closest(ALPINE_TEXT_SELECTOR)
-        ) {
+        if (!parent || parent.closest(SKIP_SELECTOR)) {
           return NodeFilter.FILTER_REJECT;
         }
         return NodeFilter.FILTER_ACCEPT;
@@ -192,14 +178,23 @@ const moveActiveHit = (step) => {
 };
 
 const searchBoxEl = document.querySelector("#search-box");
+
+const refreshSearchHighlights = () => {
+  if (!searchBoxEl) return;
+  visibleHits = getVisibleHits(highlightText(searchBoxEl.value));
+  activeHitIndex = -1;
+  if (searchCounterEl) {
+    searchCounterEl.classList.toggle("d-none", searchBoxEl.value.trim() === "");
+  }
+  updateSearchNav();
+};
+
+// Dipanggil ulang setelah konten dinamis (mis. keranjang) dirender
+window.refreshSearchHighlights = refreshSearchHighlights;
+
 if (searchBoxEl) {
   searchBoxEl.addEventListener("input", () => {
-    visibleHits = getVisibleHits(highlightText(searchBoxEl.value));
-    activeHitIndex = -1;
-    if (searchCounterEl) {
-      searchCounterEl.classList.toggle("d-none", searchBoxEl.value.trim() === "");
-    }
-    updateSearchNav();
+    refreshSearchHighlights();
     scrollToHit(visibleHits[0]);
   });
   searchBoxEl.addEventListener("keydown", (e) => {

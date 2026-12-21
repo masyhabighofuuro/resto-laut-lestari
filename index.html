@@ -22,13 +22,10 @@
     />
     <!-- My Styles -->
     <link rel="stylesheet" href="css/custom.css" />
-    <!-- App (defer agar DOM siap; diletakkan sebelum Alpine supaya listener alpine:init terpasang lebih dulu) -->
+    <!-- Catalog (UMD: dipakai server & browser) -->
+    <script src="src/catalog.js" defer></script>
+    <!-- App -->
     <script src="src/app.js" defer></script>
-    <!-- AlpineJS -->
-    <script
-      defer
-      src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.12/dist/cdn.min.js"
-    ></script>
     <!-- Midtrans -->
     <script
       type="text/javascript"
@@ -38,7 +35,7 @@
   </head>
   <body>
     <!-- Navbar start -->
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-resto fixed-top" x-data>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-resto fixed-top">
       <div class="container-fluid">
         <a href="#" class="navbar-brand navbar-logo"
           >resto<span>lautlestari</span>.</a
@@ -69,8 +66,8 @@
             <i data-feather="shopping-cart"></i>
             <span
               class="qty-badge badge rounded-pill text-bg-danger"
-              x-show="$store.cart.qty"
-              x-text="$store.cart.qty"
+              id="cart-qty-badge"
+              hidden
             ></span>
           </a>
         </div>
@@ -154,7 +151,6 @@
       tabindex="-1"
       id="cartOffcanvas"
       aria-labelledby="cartOffcanvasLabel"
-      x-data
     >
       <div class="offcanvas-header">
         <h5 class="offcanvas-title" id="cartOffcanvasLabel">Keranjang</h5>
@@ -166,76 +162,20 @@
         ></button>
       </div>
       <div class="offcanvas-body">
-        <template x-for="item in $store.cart.items" :key="item.id">
-          <div class="cart-item">
-            <img
-              :src="`${item.imgDir || 'img/bundling-image'}/${item.img}`"
-              :alt="item.name"
-              width="64"
-              height="64"
-            />
-            <div class="cart-item-info">
-              <h3 class="cart-item-name" x-text="item.name">Paket Hemat Duo</h3>
-              <p class="cart-item-price">
-                <span x-text="$store.cart.formatPrice(item.price)"></span> / porsi
-              </p>
-              <div class="cart-item-actions">
-                <div
-                  class="btn-group btn-group-sm"
-                  role="group"
-                  aria-label="Atur jumlah"
-                >
-                  <button
-                    class="btn btn-outline-light removeItem"
-                    type="button"
-                    aria-label="Kurangi jumlah"
-                    @click.stop.prevent="$store.cart.remove(item.id)"
-                  >
-                    &minus;
-                  </button>
-                  <span
-                    class="btn btn-outline-light disabled cart-item-qty"
-                    x-text="item.qty"
-                    >1</span
-                  >
-                  <button
-                    class="btn btn-outline-light addItem"
-                    type="button"
-                    aria-label="Tambah jumlah"
-                    @click.stop.prevent="$store.cart.add(item)"
-                  >
-                    &plus;
-                  </button>
-                </div>
-                <span
-                  class="cart-item-subtotal"
-                  x-text="$store.cart.formatPrice(item.totalHarga)"
-                ></span>
-              </div>
-            </div>
-          </div>
-        </template>
-        <div class="cart-empty text-center" x-show="!$store.cart.items.length">
+        <div id="cart-items"></div>
+        <div class="cart-empty text-center" id="cart-empty">
           <i data-feather="shopping-cart" aria-hidden="true"></i>
           <p class="mb-0">Keranjang masih kosong</p>
         </div>
       </div>
-      <div class="offcanvas-footer" x-show="$store.cart.items.length">
+      <div class="offcanvas-footer" id="cart-footer" hidden>
         <div class="cart-total">
           <span>Total</span>
-          <strong x-text="$store.cart.formatPrice($store.cart.totalHarga)"></strong>
+          <strong id="cart-total"></strong>
         </div>
         <form action="" id="checkoutForm" class="form-container">
-          <input
-            type="hidden"
-            name="items"
-            :value="JSON.stringify($store.cart.items)"
-          />
-          <input
-            type="hidden"
-            name="totalHarga"
-            :value="JSON.stringify($store.cart.totalHarga)"
-          />
+          <!-- <input type="hidden" name="items" id="cart-items-input" />
+          <input type="hidden" name="totalHarga" id="cart-total-input" /> -->
           <h5>Data Pemesan</h5>
           <label for="checkoutName">
             <span>Nama</span>
@@ -272,6 +212,7 @@
             id="checkoutButton"
             type="submit"
             value="checkout"
+            disabled
           >
             Checkout
           </button>
@@ -342,73 +283,18 @@
     <!-- About Section end -->
 
     <!-- Menu Section start -->
-    <section
-      id="menu"
-      class="menu py-5"
-      x-data="menuKatalog"
-      x-effect="sections; $nextTick(() => feather.replace())"
-    >
+    <section id="menu" class="menu py-5">
       <div class="container">
         <h2 class="text-center fw-bold mb-4 mb-md-5">
           <span class="text-primary">Menu</span> Kami
         </h2>
-
-        <template x-for="section in sections" :key="section.id">
-          <div class="menu-category">
-            <h3
-              class="h3 fw-bold d-inline-block border-bottom border-2 border-primary pt-4 pb-1 mb-3"
-              x-text="section.title"
-            ></h3>
-            <p class="menu-intro mb-4" x-text="section.intro"></p>
-            <div
-              class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 row-cols-xl-6 g-3 justify-content-center text-center"
-            >
-              <template x-for="item in section.items" :key="item.id">
-                <div class="col">
-                  <div class="bundling-card menu-item-card h-100 text-center">
-                    <div class="bundling-icons d-flex justify-content-center">
-                      <a
-                        href="#"
-                        @click.stop.prevent="$store.cart.add(item)"
-                        :aria-label="`Tambah ${item.name} ke keranjang`"
-                        ><i data-feather="shopping-cart"></i
-                      ></a>
-                      <a
-                        href="#"
-                        class="item-detail-button"
-                        @click.stop.prevent="$store.menuDetail.open(item)"
-                        :aria-label="`Lihat detail ${item.name}`"
-                        ><i data-feather="eye"></i
-                      ></a>
-                    </div>
-                    <div class="bundling-image">
-                      <img
-                        :src="`${item.imgDir}/${item.img}`"
-                        :alt="item.name"
-                        class="img-fluid"
-                      />
-                    </div>
-                    <div class="bundling-content">
-                      <h3 class="h4 fw-bold" x-text="item.name"></h3>
-                      <div class="bundling-price">
-                        <span
-                          class="current-price"
-                          x-text="formatPrice(item.price)"
-                        ></span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </template>
-            </div>
-          </div>
-        </template>
+        <div id="menu-sections"></div>
       </div>
     </section>
     <!-- Menu Section end -->
 
     <!-- Menu-bundling Section start -->
-    <section class="menu-bundling py-5" id="menu-bundling" x-data="menuBundling">
+    <section class="menu-bundling py-5" id="menu-bundling">
       <div class="container">
         <div class="text-center mb-3">
           <div class="menu-bundling-title d-inline-block position-relative">
@@ -423,62 +309,9 @@
           harga lebih hemat dengan pemesanan paket bundling.
         </p>
         <div
+          id="bundling-grid"
           class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 justify-content-center"
-          x-effect="items; $nextTick(() => feather.replace())"
-        >
-          <template x-for="item in items" :key="item.id">
-            <div class="col">
-              <div class="bundling-card h-100 text-center p-4">
-                <div class="bundling-icons d-flex justify-content-center">
-                  <a
-                    href="#"
-                    @click.stop.prevent="$store.cart.add(item)"
-                    aria-label="Tambah ke keranjang"
-                    ><i data-feather="shopping-cart"></i
-                  ></a>
-                  <a
-                    href="#"
-                    class="item-detail-button"
-                    @click.stop.prevent="$store.bundleDetail.open(item)"
-                    :aria-label="'Lihat detail ' + item.name"
-                    ><i data-feather="eye"></i
-                  ></a>
-                </div>
-                <div class="bundling-image">
-                  <img
-                    :src="'img/bundling-image/' + item.img"
-                    :alt="item.name"
-                    class="img-fluid"
-                  />
-                </div>
-                <div class="bundling-content">
-                  <h3 class="h4 fw-bold" x-text="item.name"></h3>
-                  <div class="bundling-stars">
-                    <template x-for="n in item.fullStars" :key="n">
-                      <i data-feather="star" class="starfull"></i>
-                    </template>
-                    <template x-if="item.partialStar">
-                      <span class="star-part" :class="item.partialStar">
-                        <i data-feather="star" class="starempty"></i>
-                        <i data-feather="star" class="starpartial"></i>
-                      </span>
-                    </template>
-                  </div>
-                  <div class="bundling-price">
-                    <span
-                      class="current-price"
-                      x-text="formatPrice(item.price)"
-                    ></span>
-                    <span
-                      class="originalPrice"
-                      x-text="formatPrice(item.originalPrice)"
-                    ></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </template>
-        </div>
+        ></div>
       </div>
     </section>
     <!-- Menu-bundling Section end -->
@@ -585,7 +418,6 @@
       tabindex="-1"
       aria-labelledby="bundle-detail-modal-title"
       aria-hidden="true"
-      x-data
     >
       <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content position-relative">
@@ -600,55 +432,22 @@
           <div class="modal-body p-4">
             <div class="row g-4 align-items-center">
               <div class="col-12 col-lg-5">
-                <img
-                  :src="$store.bundleDetail.imageUrl || null"
-                  :alt="$store.bundleDetail.item?.name || ''"
-                  class="detail-modal-img img-fluid w-100"
-                />
+                <img class="detail-modal-img img-fluid w-100" alt="" />
               </div>
               <div class="col-12 col-lg-7">
                 <h2
-                  class="h3 fw-bold pe-5"
+                  class="h3 fw-bold pe-5 detail-modal-title"
                   id="bundle-detail-modal-title"
-                  x-text="$store.bundleDetail.item?.name || ''"
                 ></h2>
-                <p x-text="$store.bundleDetail.item?.description || ''"></p>
-                <div class="bundling-stars">
-                  <template
-                    x-for="n in ($store.bundleDetail.item?.fullStars || 0)"
-                    :key="n"
-                  >
-                    <svg class="starfull" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                    </svg>
-                  </template>
-                  <span
-                    class="modal-star-part"
-                    :class="$store.bundleDetail.item?.partialStar || ''"
-                    x-show="$store.bundleDetail.item?.partialStar"
-                  >
-                    <svg class="starempty" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                    </svg>
-                    <svg class="starpartial" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                    </svg>
-                  </span>
-                </div>
+                <p class="detail-modal-description"></p>
+                <div class="bundling-stars"></div>
                 <div class="bundling-price mb-3">
-                  <span
-                    class="current-price"
-                    x-text="$store.bundleDetail.item ? $store.cart.formatPrice($store.bundleDetail.item.price) : ''"
-                  ></span>
-                  <span
-                    class="originalPrice"
-                    x-text="$store.bundleDetail.item ? $store.cart.formatPrice($store.bundleDetail.item.originalPrice) : ''"
-                  ></span>
+                  <span class="current-price"></span>
+                  <span class="originalPrice"></span>
                 </div>
                 <button
                   type="button"
-                  class="btn btn-primary d-inline-flex align-items-center gap-2"
-                  @click="$store.bundleDetail.addToCart()"
+                  class="btn btn-primary d-inline-flex align-items-center gap-2 detail-add-to-cart"
                 >
                   <i data-feather="shopping-cart"></i>
                   <span>add to cart</span>
@@ -668,7 +467,6 @@
       tabindex="-1"
       aria-labelledby="menu-detail-modal-title"
       aria-hidden="true"
-      x-data
     >
       <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content position-relative">
@@ -683,29 +481,20 @@
           <div class="modal-body p-4">
             <div class="row g-4 align-items-center">
               <div class="col-12 col-lg-5">
-                <img
-                  :src="$store.menuDetail.imageUrl || null"
-                  :alt="$store.menuDetail.item?.name || ''"
-                  class="detail-modal-img img-fluid w-100"
-                />
+                <img class="detail-modal-img img-fluid w-100" alt="" />
               </div>
               <div class="col-12 col-lg-7">
                 <h2
-                  class="h3 fw-bold pe-5"
+                  class="h3 fw-bold pe-5 detail-modal-title"
                   id="menu-detail-modal-title"
-                  x-text="$store.menuDetail.item?.name || ''"
                 ></h2>
-                <p x-text="$store.menuDetail.item?.description || ''"></p>
+                <p class="detail-modal-description"></p>
                 <div class="bundling-price mb-3">
-                  <span
-                    class="current-price"
-                    x-text="$store.menuDetail.item ? $store.cart.formatPrice($store.menuDetail.item.price) : ''"
-                  ></span>
+                  <span class="current-price"></span>
                 </div>
                 <button
                   type="button"
-                  class="btn btn-primary d-inline-flex align-items-center gap-2"
-                  @click="$store.menuDetail.addToCart()"
+                  class="btn btn-primary d-inline-flex align-items-center gap-2 detail-add-to-cart"
                 >
                   <i data-feather="shopping-cart"></i>
                   <span>add to cart</span>
@@ -718,6 +507,117 @@
     </div>
     <!-- Modal Box Menu Detail end -->
 
+    <!-- Template keranjang -->
+    <template id="cart-item-template">
+      <div class="cart-item">
+        <img width="64" height="64" alt="" />
+        <div class="cart-item-info">
+          <h3 class="cart-item-name"></h3>
+          <p class="cart-item-price">
+            <span class="cart-item-unit-price"></span> / porsi
+          </p>
+          <div class="cart-item-actions">
+            <div
+              class="btn-group btn-group-sm"
+              role="group"
+              aria-label="Atur jumlah"
+            >
+              <button
+                class="btn btn-outline-light removeItem"
+                type="button"
+                aria-label="Kurangi jumlah"
+                data-action="decrement"
+              >
+                &minus;
+              </button>
+              <span
+                class="btn btn-outline-light disabled cart-item-qty"
+              ></span>
+              <button
+                class="btn btn-outline-light addItem"
+                type="button"
+                aria-label="Tambah jumlah"
+                data-action="increment"
+              >
+                &plus;
+              </button>
+            </div>
+            <span class="cart-item-subtotal"></span>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- Template kartu menu -->
+    <template id="menu-card-template">
+      <div class="col">
+        <div class="bundling-card menu-item-card h-100 text-center">
+          <div class="bundling-icons d-flex justify-content-center">
+            <a href="#" data-action="add">
+              <i data-feather="shopping-cart"></i>
+            </a>
+            <a href="#" class="item-detail-button" data-action="detail">
+              <i data-feather="eye"></i>
+            </a>
+          </div>
+          <div class="bundling-image">
+            <img class="img-fluid" alt="" />
+          </div>
+          <div class="bundling-content">
+            <h3 class="h4 fw-bold"></h3>
+            <div class="bundling-price">
+              <span class="current-price"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- Template kartu bundling -->
+    <template id="bundle-card-template">
+      <div class="col">
+        <div class="bundling-card h-100 text-center p-4">
+          <div class="bundling-icons d-flex justify-content-center">
+            <a href="#" data-action="add">
+              <i data-feather="shopping-cart"></i>
+            </a>
+            <a href="#" class="item-detail-button" data-action="detail">
+              <i data-feather="eye"></i>
+            </a>
+          </div>
+          <div class="bundling-image">
+            <img class="img-fluid" alt="" />
+          </div>
+          <div class="bundling-content">
+            <h3 class="h4 fw-bold"></h3>
+            <div class="bundling-stars"></div>
+            <div class="bundling-price">
+              <span class="current-price"></span>
+              <span class="originalPrice"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- Template ikon bintang -->
+    <template id="star-template">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polygon
+          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+        ></polygon>
+      </svg>
+    </template>
+
     <!-- Feather Icons -->
     <script>
       feather.replace();
@@ -729,6 +629,6 @@
       crossorigin="anonymous"
     ></script>
     <!-- My JavaScript -->
-    <script src="js/script.js"></script>
+    <script src="src/script.js"></script>
   </body>
 </html>
