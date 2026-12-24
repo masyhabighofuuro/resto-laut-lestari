@@ -10,8 +10,6 @@ const cartEmptyEl = document.querySelector("#cart-empty");
 const cartFooterEl = document.querySelector("#cart-footer");
 const cartQtyBadgeEl = document.querySelector("#cart-qty-badge");
 const cartTotalEl = document.querySelector("#cart-total");
-// const cartItemsInputEl = document.querySelector("#cart-items-input");
-// const cartTotalInputEl = document.querySelector("#cart-total-input");
 
 const bundleModalEl = document.querySelector("#bundle-detail-modal");
 const menuModalEl = document.querySelector("#menu-detail-modal");
